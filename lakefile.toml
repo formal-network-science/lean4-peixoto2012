@@ -25,7 +25,7 @@ rev = "afc10457fd70413e4e20476c2db1871c46a08343"
 [[require]]
 name = "Karrer2011"
 git = "https://github.com/formal-network-science/lean4-karrer2011"
-rev = "12a048beeec097d07d2d4c0ccf66a71f2683ebea"
+rev = "a525c2bf418cea7998a950dcf9999d381061d699"
 
 [[require]]
 name = "mathlib"

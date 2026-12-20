@@ -1,0 +1,42 @@
+# Differences between the routes of the paper's derivations (paper_routes.tsv) and those of the
+# Lean proofs, each with its reason. Format: LABEL<TAB>±OTHER<TAB>reason; `*` as the label: a result
+# that the paper uses throughout without citing it.
+*	+eq:h	the binary entropy is Eq. (3), used throughout without citation
+*	+eq:pairings	the number (e - 1)!! of pairings of e half-edges, used throughout Sec. V without citation
+eq:hexp	-eq:h	Eq. (4) is proved for Mathlib's binary entropy, which is Eq. (3) by definition (equation3 is the bridge)
+eq:omega_dir	-eq:simle_edges	Eq. (1) counts unordered pairs; the places of a directed graph are ordered pairs, counted directly
+eq:omega_multi_dir	-eq:multi_edges	Eq. (22) counts multisets of unordered pairs; the places of a directed multigraph are ordered pairs, counted directly
+eq:ssdu_sparse	-eq:ssdu	Eq. (18) is compared with the right-hand side of Eq. (16), an expression, not with the theorem that it equals the entropy (10)
+claim:smsu_sparse	-eq:smsu	the right-hand side of Eq. (33) is compared with Eq. (18), as expressions
+fn:fermionic	-eq:smsu	the footnote compares the right-hand sides of Eqs. (16) and (33), as expressions
+fn:fermionic	-eq:ssdu	the footnote compares the right-hand sides of Eqs. (16) and (33), as expressions
+fn:fermionic	+eq:kk_const	the series of Eqs. (16) and (33) converge under Eq. (19), which the footnote leaves implicit
+claim:multi_simple_same	-eq:omega_multi	proved on the count behind Eq. (23) in its form as a product over the classes of block pairs, before it is written over r ≥ s
+eq:confs	-eq:omega_r	Eqs. (37)-(39) are proved together in the general count of pairings by class pairs (Equiv.Perm.card_isPairing_classPairCount), whose proof is the paper's (destination blocks, then pairings); equation37 is its count of destination blocks
+eq:confs	-eq:pairings	Eqs. (37)-(39) are proved together in the general count of pairings by class pairs, which counts the pairings between and inside blocks itself
+eq:confs_dir	-eq:pairings	the bijections between the half-edges of a pair of blocks are counted with Mathlib's Fintype.card_equiv, the fact that Eq. (38) states
+eq:pnl	-eq:pnl_product	Eq. (47) is proved by the sequential argument of Eq. (46) as a count, one half-edge of the vertex after the other; Eq. (46) is proved equal to it by algebra
+eq:lnp01	-eq:hypergeom	uses the formula of Eq. (36) (hypergeomProb), not the theorem that it is the law of the pairing
+eq:lnmfact	-eq:hypergeom	uses the formula of Eq. (36) (hypergeomProb), not the theorem that it is the law of the pairing
+eq:lnpnl	-eq:pnl	uses P_nl in the product form of Eq. (46), from which the paper derives Eq. (47)
+claim:phat	-eq:pnl	P̂(0) = P_nl compares the formulas (loopProb and noLoopProb, the right-hand side of Eq. (47))
+eq:shdu	-eq:lnp01	the heuristic value is defined from the leading term of Eq. (48); Eq. (48) is proved separately
+eq:shdu	-eq:lnpnl	the heuristic value is defined from the leading term of Eq. (49); Eq. (49) is proved separately
+eq:shdu	-eq:smdh	the heuristic value is defined with the right-hand side of Eq. (40), an expression; Eq. (40) is proved separately
+eq:shdu_dir	-eq:lnp01	the heuristic value is defined from the leading term of Eq. (48); Eq. (48) is proved separately
+eq:shdu_dir	-eq:pnl_dir_approx	the heuristic value is defined from the leading term of Eq. (52); Eq. (52) is proved separately
+eq:shdu_dir	-eq:scd	the heuristic value is defined with the right-hand side of Eq. (43), an expression; Eq. (43) is proved separately
+eq:mhdu	-eq:lnmfact	the heuristic value is defined from the leading term of Eq. (56); Eq. (56) is proved separately
+eq:mhdu	-eq:ln2mfact	the heuristic value is defined from the leading term of Eq. (57); Eq. (57) is proved separately
+eq:mhdu	-eq:smdh	the heuristic value is defined with the right-hand side of Eq. (40), an expression; Eq. (40) is proved separately
+eq:mhdu_dir	-eq:lnmfact	the heuristic value is defined from the leading term of Eq. (56); Eq. (56) is proved separately
+eq:mhdu_dir	-eq:scd	the heuristic value is defined with the right-hand side of Eq. (43), an expression; Eq. (43) is proved separately
+claim:sanity	-eq:shdu	the sanity check compares the right-hand sides of Eqs. (50) and (40), as expressions
+claim:sanity	-eq:smdh	the sanity check compares the right-hand sides of Eqs. (50) and (40), as expressions
+eq:L	-eq:ssdu	Eq. (60) is written from the right-hand side of Eq. (16), an expression, not from the theorem that it equals the entropy (10)
+claim:L0_karrer	-eq:L	Eq. (60) with L = 0 is read off its definition
+eq:bias	-claim:first_term_mi	Eq. (64) is stated for 2E times the plug-in mutual information; that this is the first term of Eq. (60) is claim:first_term_mi
+eq:smsu	-eq:hexp	the paper applies the series of Eq. (4) at a negative argument, the expansion of (1+y) ln(1+y); equation4 is stated for H on [0, 1], its domain, and the proof uses the same series at -y (Real.hasSum_neg_one_pow_mul_pow_div_mul_add_one, proved from the series of Eq. (4))
+claim:degree_blocks_exact	-eq:ssd	Eq. (10) enters as its expression (softSimpleEntropy), through Eq. (16); equation10 is the bound for the entropy of the refined ensemble, which the remark does not use
+eq:omega_prod	-eq:simle_edges	Eq. (2) is proved from the count of the collection's root library, NetworkScience.Multigraph.card_simpleGraph_blockEdges_eq, formalized from this paper: its proof chooses the edges of each class of pairs of blocks among the n_r n_s or C(n_r, 2) pairs of the class, the count of Eq. (1) (equation1, equation1_diag here)
+eq:omega_multi	-eq:multi_edges	Eq. (23) is proved from the count of the collection's root library, NetworkScience.Multigraph.card_blockEdges_eq, formalized from this paper: its proof places the edges of each class of pairs of blocks on the n_r n_s or ((n_r, 2)) pairs of the class, the count of Eq. (22) (equation22, equation22_diag here)

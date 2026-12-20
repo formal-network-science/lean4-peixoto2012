@@ -1,0 +1,275 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Peixoto 2012: entropy of stochastic blockmodel ensembles"
+  description: >-
+    A Lean 4 formalization of Peixoto, "Entropy of stochastic blockmodel ensembles" (Phys. Rev. E
+    85, 056122, 2012), which counts the networks of a stochastic blockmodel with given numbers of
+    edges between blocks, simple or multigraphs, directed or not, with or without degree
+    constraints, takes the logarithms as the entropies of the ensembles, and turns them into a
+    log-likelihood for detecting blocks.
+
+
+    Proved: the exact counts of simple graphs, directed graphs (with and without self-loops),
+    multigraphs and directed multigraphs with given block counts; their entropies by Stirling's
+    approximation, with explicit two-sided error bounds, and the sparse limits, with explicit
+    bounds on the dropped terms; the maximum entropy of the soft degree-corrected ensembles by
+    Lagrange multipliers (Fermi and Bose forms), the classical limit and the closed entropies at
+    it; the counts of configurations of half-edges with given block counts, the exact corrections
+    from configurations to simple graphs and multigraphs, the laws of parallel edges and
+    self-loops, and their expansions for fixed degrees; the entropies with hard degree constraints
+    as the value of the paper's heuristic; the log-likelihood and its relation to the entropy, the
+    comparisons with Karrer and Newman's objectives, the edge-swap Metropolis-Hastings sampler
+    (detailed balance, ergodicity, convergence), the greedy update with its cost, and the bias of
+    the log-likelihood from Treves and Panzeri's bias of the plug-in mutual information. The cited
+    results that the derivations use (Bickel and Chen's likelihood modularity, King's count of the
+    configurations of a multigraph, Treves and Panzeri's bias, the connectivity of degree classes
+    under switchings) are proved.
+
+
+    The empirical results of the paper are not formalized.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["physics.soc-ph", "cond-mat.stat-mech"]
+  msc2020: ["05C80", "05C30", "05A16", "94A17", "62H30", "82B05", "60J10", "91D30"]
+
+sources:
+  - title: "Entropy of stochastic blockmodel ensembles"
+    authors:
+      - "Tiago P. Peixoto"
+    id: "doi:10.1103/PhysRevE.85.056122"
+    type: "article"
+    location: "Physical Review E 85, 056122 (2012); arXiv:1112.6028"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "A nonparametric view of network models and Newman-Girvan and other modularities"
+    authors:
+      - "Peter J. Bickel"
+      - "Aiyou Chen"
+    id: "doi:10.1073/pnas.0907096106"
+    type: "article"
+    location: "Proceedings of the National Academy of Sciences 106, 21068-21073 (2009)"
+    relationship: "background"
+    note: >-
+      Cited after Eq. (5); its likelihood modularity is proved in Peixoto2012/External/BickelChen2009
+      as the maximum of a Bernoulli log-likelihood, by Gibbs' inequality.
+  - title: "Comment on 'Subgraphs in random networks'"
+    authors:
+      - "Oliver D. King"
+    id: "doi:10.1103/PhysRevE.70.058101"
+    type: "article"
+    location: "Physical Review E 70, 058101 (2004)"
+    relationship: "background"
+    note: >-
+      Cited in Sec. V; its count of the configurations of a multigraph is proved in
+      Peixoto2012/External/King2004 by the formalization's own argument, the count of pairings by
+      class pairs.
+  - title: "The upward bias in measures of information derived from limited data samples"
+    authors:
+      - "Alessandro Treves"
+      - "Stefano Panzeri"
+    id: "doi:10.1162/neco.1995.7.2.399"
+    type: "article"
+    location: "Neural Computation 7, 399-407 (1995)"
+    relationship: "background"
+    note: >-
+      Cited for Eq. (64); the first-order bias of the plug-in mutual information under multinomial
+      sampling is proved in Peixoto2012/External/TrevesPanzeri1995 by the expansion of the plug-in
+      entropy (Miller 1955, Harris 1975).
+  - title: "Constrained switchings in graphs"
+    authors:
+      - "Richard Taylor"
+    id: "doi:10.1007/BFb0091828"
+    type: "chapter"
+    location: "Combinatorial Mathematics VIII, Lecture Notes in Mathematics 884, 314-336 (1981)"
+    relationship: "background"
+    note: >-
+      Cited for the ergodicity of the edge-swap sampler of Sec. VI A; that switchings connect the
+      simple graphs with given degrees is proved in Peixoto2012/External/Taylor1981 by the
+      formalization's own exchange argument.
+  - title: "Stochastic blockmodels and community structure in networks"
+    authors:
+      - "Brian Karrer"
+      - "M. E. J. Newman"
+    id: "doi:10.1103/PhysRevE.83.016107"
+    type: "article"
+    location: "Physical Review E 83, 016107 (2011); arXiv:1008.3926"
+    relationship: "background"
+    note: >-
+      The paper compares its Eqs. (7), (18) and (60) with this paper's log-likelihoods; the
+      comparisons use its formalization, lean4-karrer2011, which this repository requires.
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "independent"
+    note: >-
+      Its Lean module PaperLib/Probability/Combinatorics/ConfigurationModel states facts of the
+      configuration model (the number of pairings, the pairings of a simple graph, the probability
+      of a simple graph for small degrees) that this paper uses or compares with at one block; its
+      README says that some well-known theorems there are axioms, and whether these results depend
+      on them was not checked. It was not consulted.
+  - id: "https://github.com/openai/math"
+    relationship: "independent"
+    note: >-
+      Its Lean files (statements in lean/ComparatorChallenges/SwitchChain.lean, proofs under
+      lean/OAI/Probability/SwitchChain) prove that switchings connect the simple realizations of a
+      degree sequence, the result this formalization proves for the ergodicity of the paper's
+      sampler. It was not consulted.
+
+status:
+  scope: >-
+    Every mathematical claim of the paper is formalized and proved, with no assumption, in the
+    version of arXiv:1112.6028v5, which corrects Eqs. (22) and (43) of the published article. The
+    entropies with hard degree constraints, Eqs. (50), (53), (58), (59), which the paper derives
+    from an assumption it calls not rigorous, are proved to be the value of that heuristic, by the
+    maintainer's decision; nothing claims that the heuristic approximates the number of graphs.
+    Eq. (8) is stated both as printed (directed graphs with self-loops allowed) and for loopless
+    directed graphs; Eqs. (25) and (49) with misprints corrected; Eq. (60) as -2 S plus a term of the
+    degrees. The empirical results (the inferred partitions, the behaviour of the log-likelihood
+    and of the normalized mutual information on the test ensembles) and statements without precise
+    content are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code 2.1.353 (VS Code extension)"
+      tool_setup: >-
+        The formalize-math-paper skill, version 4.8.1
+        (https://github.com/vltanh/formalize-math-paper): a main session that wrote the
+        inventory, the statements, the Challenge and the documents, and coordinated 28 sub-agents
+        of the same model (two of their calls went to claude-haiku-5-5): fourteen provers working
+        in parallel on parts of the library, a search of the sources and one of the literature,
+        and independent reviewers of the statements, of the proofs against the paper, and of the
+        report's findings and its account of the literature.
+      cost:
+        wall_time: "3.4 h elapsed; 7.3 h of sub-agent work"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        The maintainer asked for the formalization of the paper with the formalize-math-paper
+        skill, in the repository shared with other papers on the stochastic block model, and
+        decided how to read Sec. V (the heuristic as defined), Eq. (8) (both counts), and that every
+        cited result be proved.
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer chose the paper, its repository and the decisions above; Claude Code with Claude
+    Opus 5.5 wrote the formalization and the documents, with independent agent reviews of the
+    statements, the proofs, the findings and the literature. No person has reviewed the proofs. See
+    docs/Peixoto2012/CREDITS.md in the repository at the submitted commit.
+
+fidelity:
+  divergences: >-
+    Corrections: Eq. (8), whose diagonal C(n_r^2, e_rr) counts self-loops that the paper's simple
+    graphs forbid, is stated as printed for directed graphs with self-loops and with C(n_r (n_r -
+    1), e_rr) without them; Eq. (22) inside a block and Eq. (43) as arXiv v5 and v4 correct the
+    published article; Eq. (25) with the factor 1/2 of its last sum; Eq. (49) with 1/e_rr for 1/e_rs;
+    Eqs. (50), (53), (58) with the term of the vertex pairs i = j that the printed sums include; Eq.
+    (60) as -2 S plus a term of the degrees. Departures from the paper's proofs: the expansions
+    (48), (49), (56), (57) are computed on exact products of factors, since the paper's Stirling
+    form ln x! = (x - 1/2) ln x - x is wrong and its truncation does not control the stated errors;
+    inside a block, the expansions (48), (56) use the law of a uniform pairing instead of the
+    hypergeometric law (36), which does not apply there; Eq. (19) is proved from the convergence of
+    its series, since Real.binEntropy is defined on all of R; the agreement of the multigraph and
+    simple-graph entropies in the sparse limit is proved by a count, since the paper's reason (the
+    probability of multiple edges vanishes) fails at a fixed mean degree. Readings: networks are
+    matrices of edge counts with e_rr twice the internal edges (undirected); approximations are
+    stated with explicit error bounds, "<<" as "<= epsilon"; the expansions of Sec. V for fixed
+    degrees as the number of half-edges grows; Eq. (64) for E independent samples of the block
+    pair; the cost of the greedy update in a step-counting monad with explicit statistics.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 sub-agents, first round: statements against the TeX source (two, by sections)"
+    - "Claude Opus 5.5 sub-agents, first round: proofs against the paper's derivations (two, by sections)"
+    - "Claude Opus 5.5 sub-agent, first round: the report's findings, recomputed, and its account of the literature"
+  notes: >-
+    Independent agents checked every statement against the TeX source before the proofs, compared
+    the proofs with the paper's derivations after them, and checked the report's findings
+    (recomputed numerically or by enumeration) and its literature against the sources. No person
+    has reviewed the work.
+
+alignment:
+  namespace: "Peixoto2012Challenge"
+  statements:
+    - source: "Eqs. (1)-(2)"
+      lean: "Peixoto2012Challenge.equation2"
+      module: "Peixoto2012.Challenge"
+      status: "proved"
+      note: "the number of simple graphs with given block counts"
+    - source: "Eq. (8)"
+      lean: "Peixoto2012Challenge.equation8"
+      module: "Peixoto2012.Challenge"
+      status: "proved"
+      note: "the number of directed graphs with given block counts, self-loops allowed, as printed"
+    - source: "Eq. (8)"
+      lean: "Peixoto2012Challenge.equation8_loopless"
+      module: "Peixoto2012.Challenge"
+      status: "proved, corrected"
+      note: "the number of loopless directed graphs with given block counts, with C(n_r (n_r - 1), e_rr) on the diagonal"
+    - source: "Eqs. (22)-(23)"
+      lean: "Peixoto2012Challenge.equation23"
+      module: "Peixoto2012.Challenge"
+      status: "proved"
+      note: "the number of multigraphs with given block counts, the diagonal factor as arXiv v5 prints it"
+    - source: "Eq. (27)"
+      lean: "Peixoto2012Challenge.equation27"
+      module: "Peixoto2012.Challenge"
+      status: "proved"
+      note: "the number of directed multigraphs with given block counts"
+    - source: "Eq. (5)"
+      lean: "Peixoto2012Challenge.equation5"
+      module: "Peixoto2012.Challenge"
+      status: "proved"
+      note: "the entropy of the simple-graph ensemble within explicit error bounds"
+    - source: "Eq. (24)"
+      lean: "Peixoto2012Challenge.equation24"
+      module: "Peixoto2012.Challenge"
+      status: "proved"
+      note: "the entropy of the multigraph ensemble within explicit error bounds"
+    - source: "Eqs. (37)-(39)"
+      lean: "Peixoto2012Challenge.equation39"
+      module: "Peixoto2012.Challenge"
+      status: "proved"
+      note: "the number of configurations of half-edges with given block counts"
+    - source: "Eqs. (12)-(14)"
+      lean: "Peixoto2012Challenge.equation12"
+      module: "Peixoto2012.Challenge"
+      status: "proved"
+      note: "an interior maximizer of the soft degree-corrected entropy has the Fermi form for some Lagrange multipliers"
+    - source: "Eq. (15)"
+      lean: "Peixoto2012Challenge.equation15"
+      module: "Peixoto2012.Challenge"
+      status: "proved"
+      note: "the classical limit satisfies the constraints and has the Boltzmann form"
+    - source: "Eq. (16)"
+      lean: "Peixoto2012Challenge.equation16"
+      module: "Peixoto2012.Challenge"
+      status: "proved"
+      note: "the entropy at the classical limit, when its series converge"
+    - source: "Sec. III A, the block counts"
+      lean: "Peixoto2012Challenge.sum_blockEdges_simpleAdj"
+      module: "Peixoto2012.Challenge"
+      status: "proved"
+      note: "compared theorem: the block counts of a simple graph add up to twice its number of edges"
+    - source: "Sec. V A, the pairings"
+      lean: "Peixoto2012Challenge.card_isPairing"
+      module: "Peixoto2012.Challenge"
+      status: "proved"
+      note: "compared theorem: 2m half-edges have (2m - 1)!! pairings"
+
+acknowledgements: >-
+  Mathlib (the binary entropy, Stirling's formula, finite combinatorics, permutations, linear
+  algebra for the Lagrange multipliers). The counts of graphs with given block counts and of
+  pairings by class pairs in the root library of the collection, lean4-netsci. Karrer and Newman's
+  log-likelihoods in lean4-karrer2011.

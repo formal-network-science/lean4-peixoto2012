@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Peixoto2012.Challenge",
+  "solution_module": "Peixoto2012.Solution",
+  "theorem_names": [
+    "Peixoto2012Challenge.equation2",
+    "Peixoto2012Challenge.equation8",
+    "Peixoto2012Challenge.equation8_loopless",
+    "Peixoto2012Challenge.equation23",
+    "Peixoto2012Challenge.equation27",
+    "Peixoto2012Challenge.equation5",
+    "Peixoto2012Challenge.equation24",
+    "Peixoto2012Challenge.equation39",
+    "Peixoto2012Challenge.equation12",
+    "Peixoto2012Challenge.equation15",
+    "Peixoto2012Challenge.equation16",
+    "Peixoto2012Challenge.sum_blockEdges_simpleAdj",
+    "Peixoto2012Challenge.card_isPairing"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

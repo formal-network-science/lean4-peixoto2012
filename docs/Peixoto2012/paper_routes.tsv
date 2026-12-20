@@ -1,0 +1,110 @@
+# label	environment	proved	cited statements
+# Peixoto 2012 has no theorem environments: every row was written by hand from the paper (the
+# extractor finds none). Labels are the TeX labels; labels starting with claim:, fn: or cite:,
+# and eq: labels of equations the TeX leaves unlabelled, are this formalization's own (each is
+# named in the docstring of its Lean result). A row lists the earlier results that the paper's
+# derivation uses; hypotheses such as Eq. (17) and definitions such as Eqs. (11), (13), (14) have
+# no row.
+eq:simle_edges	equation	1	
+eq:omega_prod	equation	1	eq:simle_edges
+eq:h	equation	1	
+eq:hexp	equation	1	eq:h
+eq:stirling_binom	equation	0	
+eq:ss	equation	1	eq:omega_prod,eq:stirling_binom
+claim:bickel_chen	claim	0	
+eq:ss_expanded	equation	1	eq:hexp
+claim:order_last	claim	1	
+eq:sss	equation	1	eq:ss_expanded,claim:order_last
+claim:karrer_ndc	claim	0	karrer2011:eq:loglikely1
+claim:kl_ndc	claim	0	
+eq:omega_dir	equation	1	eq:simle_edges
+eq:dss	equation	1	eq:omega_dir,eq:stirling_binom
+claim:dir_variants	claim	1	eq:ss_expanded,eq:sss
+eq:ssd	equation	1	eq:ss
+eq:fermi	equation	1	
+eq:classical_limit	equation	1	
+eq:ssdu	equation	1	eq:classical_limit,eq:hexp
+eq:ssdu_sparse	equation	1	eq:ssdu
+claim:karrer_dc	claim	0	karrer2011:eq:loglikely2
+claim:independent_terms	claim	1	
+claim:kl_dc	claim	0	
+claim:poisson	claim	0	
+claim:poisson_lhs	claim	1	
+claim:powerlaw	claim	0	
+eq:kk_const	equation	1	
+eq:dcorr	equation	1	
+eq:dsmdu	equation	1	eq:dcorr,eq:hexp
+claim:multichoose	claim	0	
+eq:multi_edges	equation	1	claim:multichoose
+eq:omega_multi	equation	1	eq:multi_edges
+eq:sm_exact	equation	1	eq:omega_multi,eq:stirling_binom
+eq:sm_expanded	equation	1	
+eq:sm	equation	1	eq:sm_expanded
+claim:multi_simple_same	claim	1	eq:omega_multi
+eq:omega_multi_dir	equation	1	eq:multi_edges
+eq:dms	equation	1	eq:omega_multi_dir,eq:stirling_binom
+claim:dir_multi_variants	claim	1	eq:sm_expanded,eq:sm
+eq:smd	equation	1	eq:sm_exact
+eq:bose	equation	1	
+eq:smsu	equation	1	eq:classical_limit,eq:hexp
+claim:smsu_sparse	claim	1	eq:smsu
+fn:fermionic	claim	1	eq:ssdu,eq:smsu
+eq:dmdu	equation	1	eq:dcorr
+claim:config_simple_fiber	claim	0	
+claim:config_multi_not_equi	claim	0	
+claim:king_mfact	claim	0	
+eq:omega_xi	equation	1	claim:config_simple_fiber,claim:king_mfact
+eq:hypergeom	equation	1	
+claim:not_independent	claim	1	
+eq:omega_r	equation	1	
+eq:pairings	equation	1	
+eq:confs	equation	1	eq:omega_r,eq:pairings
+eq:smdh	equation	1	eq:confs
+eq:soft_hard_diff	equation	1	
+claim:diff_vanishes	claim	1	
+eq:confs_dir	equation	1	eq:omega_r,eq:pairings
+eq:scd	equation	1	eq:confs_dir
+eq:pnl_product	equation	1	
+eq:pnl	equation	1	eq:pnl_product
+eq:lnp01	equation	1	eq:hypergeom
+eq:lnpnl	equation	1	eq:pnl
+claim:binomial_k	claim	0	
+eq:shdu	equation	1	eq:smdh,eq:lnp01,eq:lnpnl,claim:binomial_k
+claim:bc1978	claim	0	eq:shdu
+claim:sanity	claim	1	eq:shdu,eq:smdh
+eq:pnl_dir	equation	1	eq:hypergeom
+eq:pnl_dir_approx	equation	1	eq:pnl_dir
+eq:shdu_dir	equation	1	eq:scd,eq:lnp01,eq:pnl_dir_approx,claim:binomial_k
+claim:phat	claim	1	eq:pnl
+eq:lnmfact	equation	1	eq:hypergeom
+eq:ln2mfact	equation	1	claim:phat
+eq:mhdu	equation	1	eq:smdh,eq:lnmfact,eq:ln2mfact,claim:binomial_k
+claim:wormald1981	claim	0	eq:mhdu
+eq:mhdu_dir	equation	1	eq:scd,eq:lnmfact,claim:binomial_k
+claim:canonical_equiv	claim	1	
+claim:ergm	claim	0	
+eq:L	equation	1	eq:ssdu
+claim:L0_karrer	claim	1	eq:L
+claim:greedy_cost	claim	0	
+claim:L_monotone_B	claim	1	
+claim:label_swap	claim	1	
+claim:degree_blocks_exact	claim	1	eq:ssdu,eq:ssd,eq:classical_limit
+claim:param_count	claim	1	
+claim:first_term_mi	claim	1	
+claim:mi_bias	claim	0	
+eq:bias	equation	1	claim:first_term_mi,claim:mi_bias
+claim:mh_detailed_balance	claim	0	
+claim:swap_ergodic	claim	0	cite:taylor1981
+cite:taylor1981	theorem	0	
+claim:bianconi	claim	0	
+claim:bc1978_dir	claim	0	eq:shdu_dir
+claim:bc1974	claim	0	eq:mhdu_dir
+claim:rejection_uniform	claim	1	claim:config_simple_fiber
+eq:lnp01_diag	equation	1	
+eq:lnmfact_diag	equation	1	
+claim:locally_dense	claim	1	eq:ss_expanded,claim:order_last
+claim:refined_mean_degree	claim	1	
+claim:soft_expected_degree	claim	1	claim:refined_mean_degree
+claim:powerlaw_inconsistent	claim	1	
+claim:dir_soft	claim	1	eq:dss
+claim:dir_soft_multi	claim	1	eq:dms
