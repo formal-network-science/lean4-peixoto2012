@@ -35,9 +35,9 @@ Section 9).
 | Sec. III A: simple graphs, Eqs. (1)–(9) | proved; Eq. (8) both as printed and without self-loops (E1) |
 | Sec. III B: soft degree constraints, Eqs. (10)–(21) | proved |
 | Sec. IV: multigraphs, Eqs. (22)–(34) | proved; Eqs. (22), (25) corrected (E2, E3) |
-| Sec. V A: configurations, Eqs. (35)–(43) | proved; Eq. (43) corrected (E5) |
-| Sec. V B, V C: hard degree constraints, Eqs. (44)–(59) | the exact laws and counts proved; the expansions proved for fixed degrees (Eq. (49) corrected, E8); Eqs. (50), (53), (58), (59) proved as the value of the paper's heuristic |
-| Sec. VI: detection, Eqs. (60)–(66) | proved; Eq. (60) as `-2 S` (E11); Eq. (64) for `E` samples (E13); the results on data not formalized |
+| Sec. V A: configurations, Eqs. (35)–(43) | proved; Eq. (43) corrected (E6) |
+| Sec. V B, V C: hard degree constraints, Eqs. (44)–(59) | the exact laws and counts proved; the expansions proved for fixed degrees (Eq. (49) corrected, E9); Eqs. (50), (53), (58), (59) proved as the value of the paper's heuristic |
+| Sec. VI: detection, Eqs. (60)–(66) | proved; Eq. (60) as `-2 S` (E12); Eq. (64) for `E` samples (E14); the results on data not formalized |
 
 ## Main results
 
@@ -69,14 +69,15 @@ The claims in running text are listed with their labels in [`paper_routes.tsv`](
 | | Finding |
 | --- | --- |
 | E1 | Eq. (8) gives `C(n_r², e_rr)` inside a block for directed simple graphs, which counts self-loops; without them it is `C(n_r (n_r - 1), e_rr)` |
-| E2, E5 | The published Eqs. (22) and (43) have `n_r²/2` places inside a block for multigraph edges, for `n_r (n_r + 1)/2`, and `e_r e_s` for `e_r⁺ e_s⁻`; arXiv v5 and v4 correct both without comment |
+| E2, E6 | The published Eqs. (22) and (43) have `n_r²/2` places inside a block for multigraph edges, for `n_r (n_r + 1)/2`, and `e_r e_s` for `e_r⁺ e_s⁻`; arXiv v5 and v4 correct both without comment |
 | E3 | Eq. (25) lacks the factor `1/2` of its last sum |
-| E13 | Eq. (64) does not state the number of samples, and for an undirected network whose edges have independent ends the bias is `B (B - 1)/2`, not `(B - 1)²` |
-| E7 | Stirling's approximation is printed as `ln x! ≈ (x - 1/2) ln x - x`, the form of `ln (x - 1)!`; the expansions it is used for are right |
-| E6 | Inside a block the paper applies the hypergeometric law (36), where the half-edges are paired among themselves; the leading term is the same |
+| E14 | Eq. (64) does not state the number of samples, and for an undirected network whose edges have independent ends the bias is `B (B - 1)/2`, not `(B - 1)²` |
+| E8 | Stirling's approximation is printed as `ln x! ≈ (x - 1/2) ln x - x`, the form of `ln (x - 1)!`; the expansions it is used for are right |
+| E7 | Inside a block the paper applies the hypergeometric law (36), where the half-edges are paired among themselves; the leading term is the same |
 | E4 | "The probability of observing multiple edges vanishes" is false at a fixed mean degree; the entropies still agree to the order of the dropped term |
-| E10 | Reference [40] is an article on Boolean functions; the comparisons with Bender and Canfield are unsupported for directed graphs and could not be confirmed for multigraphs |
-| E12 | The target of the sampler is written as a sum of edge weights, which cannot give the sampled block structure; the acceptance rule is right |
+| E5 | The difference between the ensembles with hard and soft degree constraints grows with the degrees, about `(1/2) ln (2π k)` per vertex, rather than disappearing as the paper says; Garlaschelli, den Hollander and Roccaverde (2017) expect the same |
+| E11 | Reference [40] is an article on Boolean functions; the comparisons with Bender and Canfield are unsupported for directed graphs and could not be confirmed for multigraphs |
+| E13 | The target of the sampler is written as a sum of edge weights, which cannot give the sampled block structure; the acceptance rule is right |
 
 The full list is in [`REPORT.md`](docs/Peixoto2012/REPORT.md), Section 3. The proofs follow the paper's derivations,
 except at steps that are wrong or have no meaning in Lean, listed with their reasons in
