@@ -68,3 +68,27 @@ Figures, from the start, 2026-12-19 16:19 (UTC−08:00), to the commit that comp
 The figures leave out the work of the other sessions of the repository and of the collection, among
 them the formalization of Karrer and Newman and the move of the count of pairings to the root
 library.
+
+## The repository of its own (2026-12-19)
+
+The maintainer decided that each paper of the collection has a repository of its own, and that the
+counts of graphs with given block counts, which other papers need, go to the root library.
+
+How it was made:
+
+- The main session wrote the counts of simple graphs, multigraphs, digraphs, directed multigraphs
+  and configurations with given block counts for the root library, `NetworkScience.Count`, stated
+  for its multigraphs, simple graphs and digraphs, with the counts of subsets and multisets by
+  class; the session that maintains the collection reviewed them and released NetworkScience 0.3.0.
+- The main session created this repository from the collection's templates, moved the library,
+  its cited results, the Palomar files and the documents into it, proved Eqs. (2), (8), (23) and
+  (27) from the root library's counts through bridges of the block counts and block sizes, required
+  lean4-karrer2011 for the comparisons with Karrer and Newman, and ran the build, the audit, the
+  route check, Comparator and Palomar's local checks. No statement of the paper's results changed.
+
+Figures, from 2026-12-19 19:41 (UTC−08:00) to 20:50 (UTC−08:00), of the main session, from the
+session transcript; the sub-agents of that time worked on matters outside this repository:
+
+- elapsed time: 1.15 h;
+- main session: 120 tool calls; tokens: 0.14M output, 0.25M input, 74M cache reads;
+- model calls: `claude-opus-5-5`, 121 by the main session.
