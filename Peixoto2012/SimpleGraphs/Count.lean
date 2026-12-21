@@ -4,8 +4,6 @@ public import Peixoto2012.Defs
 public import NetworkScience.Count.SimpleGraphs
 public import NetworkScience.Count.Directed
 public import NetworkScience.ForMathlib.Combinatorics.ClassCount
-public import Mathlib.Data.Sym.Card
-public import Mathlib.Order.Sym2
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 /-! # Sec. III A: the number of simple graphs with given block counts
@@ -56,17 +54,6 @@ theorem count_sum_sym2_fiber (F : α × α → M) (i j : α) :
 
 end Sym2Fiber
 
-/-- Two subtypes have the same cardinality when maps in both directions, inverse to each other on
-them, carry each onto the other. -/
-theorem count_natCard_congr {X Y : Type*} {P : X → Prop} {Q : Y → Prop} (f : X → Y) (g : Y → X)
-    (hf : ∀ x, P x → Q (f x)) (hg : ∀ y, Q y → P (g y)) (hgf : ∀ x, P x → g (f x) = x)
-    (hfg : ∀ y, Q y → f (g y) = y) : Nat.card {x // P x} = Nat.card {y // Q y} :=
-  Nat.card_congr
-    { toFun := fun x => ⟨f x, hf x x.2⟩
-      invFun := fun y => ⟨g y, hg y y.2⟩
-      left_inv := fun x => Subtype.ext (hgf x x.2)
-      right_inv := fun y => Subtype.ext (hfg y y.2) }
-
 /-! ### The classes of unordered pairs of blocks -/
 
 section Classes
@@ -87,32 +74,6 @@ theorem count_classTarget_mk (e : β → β → ℕ) (he : ∀ r s, e r s = e s 
     count_classTarget e he s(r, s) = if r = s then e r s / 2 else e r s :=
   rfl
 
-/-- A count `C` of edges in each class of unordered pairs of blocks is the one prescribed by `e`
-exactly when the block counts it gives, `C s(r, s)` between two blocks and `2 C s(r, r)` inside a
-block, are `e`. -/
-theorem count_forall_classTarget_iff {e : β → β → ℕ} (he : IsUndirectedBlockMatrix e)
-    (C : Sym2 β → ℕ) :
-    (∀ x, C x = count_classTarget e he.1 x) ↔
-      ∀ r s, (if r = s then 2 else 1) * C s(r, s) = e r s := by
-  constructor
-  · intro h r s
-    rw [h, count_classTarget_mk]
-    by_cases hrs : r = s
-    · subst hrs
-      rw [ite_eq_left rfl, ite_eq_left rfl]
-      exact Nat.mul_div_cancel' (even_iff_two_dvd.1 (he.2 r))
-    · rw [ite_eq_right hrs, ite_eq_right hrs, one_mul]
-  · intro h x
-    induction x with
-    | _ r s =>
-      have hrs := h r s
-      rw [count_classTarget_mk]
-      by_cases h' : r = s
-      · rw [ite_eq_left h'] at hrs ⊢
-        omega
-      · rw [ite_eq_right h'] at hrs ⊢
-        omega
-
 end Classes
 
 section Count
@@ -123,6 +84,12 @@ omit [DecidableEq V] [Fintype β] in
 /-- `n_r` is the number of vertices `i` with `b i = r`. -/
 theorem count_blockSize_eq_card (b : V → β) (r : β) : blockSize b r = #{i | b i = r} := by
   rw [blockSize, Nat.card_eq_fintype_card, Fintype.card_subtype]
+
+omit [DecidableEq V] [Fintype β] in
+/-- The block sizes are those of `NetworkScience`. -/
+theorem blockSize_eq_networkScience (b : V → β) (r : β) :
+    blockSize b r = NetworkScience.blockSize b r :=
+  (NetworkScience.blockSize_eq_card b r).symm
 
 omit [DecidableEq V] [Fintype β] in
 /-- `e_rs` as a sum over the ordered pairs of vertices. -/
@@ -140,65 +107,6 @@ theorem count_sum_blockEdges (b : V → β) (A : V → V → ℕ) :
       if (b p.1, b p.2) = (r, s) then A p.1 p.2 else 0), sum_comm]
   simp_rw [Prod.mk.eta, sum_ite_eq, mem_univ, ite_true]
   exact Fintype.sum_prod_type' (fun i j => A i j)
-
-omit [Fintype β] in
-/-- The block counts of a matrix given by a count `c` of the unordered pairs, an unordered pair
-`{i, j}` with `i ≠ j` adding `c {i, j}` to `A i j` and to `A j i`, and a pair `{i, i}` adding
-`2 c {i, i}` to `A i i`: the block counts are `c` summed over the class `s(r, s)`, twice inside a
-block. -/
-theorem count_blockEdges_sym2 (b : V → β) (c : Sym2 V → ℕ) (r s : β) :
-    blockEdges b (fun i j => (if i = j then 2 else 1) * c s(i, j)) r s =
-      (if r = s then 2 else 1) * ∑ z with Sym2.map b z = s(r, s), c z := by
-  rw [count_blockEdges_eq_sum, ← sum_fiberwise univ (fun p : V × V => s(p.1, p.2)), sum_filter,
-    mul_sum]
-  refine sum_congr rfl fun z _ => ?_
-  induction z with
-  | _ i j =>
-    rw [count_sum_sym2_fiber (fun p : V × V => if (b p.1, b p.2) = (r, s) then
-      (if p.1 = p.2 then 2 else 1) * c s(p.1, p.2) else 0)]
-    by_cases hij : i = j
-    · subst hij
-      rw [ite_eq_left rfl]
-      dsimp only
-      rw [ite_eq_left rfl, Sym2.map_mk]
-      simp only [Prod.mk.injEq, Sym2.eq_iff]
-      by_cases h1 : b i = r ∧ b i = s
-      · rw [ite_eq_left h1, ite_eq_left (h1.1.symm.trans h1.2), ite_eq_left (Or.inl h1)]
-      · have h2 : ¬ (b i = r ∧ b i = s ∨ b i = s ∧ b i = r) := by
-          rintro (h | h)
-          exacts [h1 h, h1 ⟨h.2, h.1⟩]
-        rw [ite_eq_right h1, ite_eq_right h2, mul_zero]
-    · rw [ite_eq_right hij]
-      dsimp only
-      rw [ite_eq_right hij, ite_eq_right (Ne.symm hij), Sym2.eq_swap (a := j), one_mul,
-        Sym2.map_mk]
-      simp only [Prod.mk.injEq, Sym2.eq_iff]
-      by_cases hA : b i = r ∧ b j = s <;> by_cases hB : b j = r ∧ b i = s
-      · rw [ite_eq_left hA, ite_eq_left hB, ite_eq_left (hA.1.symm.trans hB.2),
-          ite_eq_left (Or.inl hA), two_mul]
-      · have hrs : r ≠ s := fun h => hB ⟨hA.2.trans h.symm, hA.1.trans h⟩
-        rw [ite_eq_left hA, ite_eq_right hB, ite_eq_right hrs, ite_eq_left (Or.inl hA), one_mul,
-          add_zero]
-      · have hrs : r ≠ s := fun h => hA ⟨hB.2.trans h.symm, hB.1.trans h⟩
-        rw [ite_eq_right hA, ite_eq_left hB, ite_eq_right hrs, ite_eq_left (Or.inr ⟨hB.2, hB.1⟩),
-          one_mul, zero_add]
-      · have hC : ¬ (b i = r ∧ b j = s ∨ b i = s ∧ b j = r) := by
-          rintro (h | h)
-          exacts [hA h, hB ⟨h.2, h.1⟩]
-        rw [ite_eq_right hA, ite_eq_right hB, ite_eq_right hC, mul_zero, add_zero]
-
-omit [Fintype β] in
-/-- The block counts of the matrix of a set `F` of unordered pairs (a pair `{i, j}` with `i ≠ j`
-adding `1` to `A i j` and to `A j i`, a pair `{i, i}` adding `2` to `A i i`): the number of pairs
-of `F` in the class `s(r, s)`, twice inside a block. -/
-theorem count_blockEdges_indicator (b : V → β) (F : Finset (Sym2 V)) (r s : β) :
-    blockEdges b (fun i j => (if i = j then 2 else 1) * if s(i, j) ∈ F then 1 else 0) r s =
-      (if r = s then 2 else 1) * #{z ∈ F | Sym2.map b z = s(r, s)} := by
-  rw [count_blockEdges_sym2 b (fun z => if z ∈ F then 1 else 0), ← sum_filter,
-    ← card_eq_sum_ones, filter_filter]
-  congr 2
-  ext z
-  simp [and_comm]
 
 omit [DecidableEq V] [Fintype β] [DecidableEq β] in
 /-- The unordered pairs `{i, j}`, `i ≠ j`, of the class `s(r, s)` are the places `blockPairs b r s`
@@ -223,55 +131,20 @@ omit [Fintype β] in
 /-- Between two blocks `r ≠ s` there are `n_r n_s` places for an edge. -/
 theorem count_card_blockPairs (b : V → β) {r s : β} (hrs : r ≠ s) :
     #(blockPairs b r s) = blockSize b r * blockSize b s := by
-  have himage : blockPairs b r s =
-      (({i | b i = r} : Finset V) ×ˢ ({j | b j = s} : Finset V)).image
-        (fun p : V × V => s(p.1, p.2)) := by
-    ext z
-    rw [count_mem_blockPairs]
-    simp only [mem_image, mem_product, mem_filter, mem_univ, true_and, Prod.exists]
-    constructor
-    · rintro ⟨hd, hm⟩
-      induction z with
-      | _ i j =>
-        rw [Sym2.map_mk, Sym2.eq_iff] at hm
-        rcases hm with ⟨h1, h2⟩ | ⟨h1, h2⟩
-        · exact ⟨i, j, ⟨h1, h2⟩, rfl⟩
-        · exact ⟨j, i, ⟨h2, h1⟩, Sym2.eq_swap⟩
-    · rintro ⟨i, j, ⟨hi, hj⟩, rfl⟩
-      refine ⟨?_, by rw [Sym2.map_mk, hi, hj]⟩
-      rw [Sym2.mk_isDiag_iff]
-      rintro rfl
-      exact hrs (hi.symm.trans hj)
-  rw [himage, card_image_of_injOn, card_product, count_blockSize_eq_card,
-    count_blockSize_eq_card]
-  rintro ⟨i, j⟩ hp ⟨i', j'⟩ hp' heq
-  simp only [coe_product, coe_filter, mem_univ, true_and, Set.mem_prod,
-    Set.mem_ofPred_eq] at hp hp'
-  simp only [Sym2.eq_iff] at heq
-  rcases heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · rfl
-  · exact absurd (hp.1.symm.trans hp'.2) hrs
+  simp only [blockSize_eq_networkScience]
+  rw [← NetworkScience.card_not_isDiag_sym2_map_eq_of_ne b hrs]
+  congr 1
+  ext z
+  simp [count_mem_blockPairs]
 
 omit [Fintype β] in
 /-- Inside block `r` there are `C(n_r, 2)` places for an edge. -/
 theorem count_card_blockPairs_diag (b : V → β) (r : β) :
     #(blockPairs b r r) = (blockSize b r).choose 2 := by
-  have himage : blockPairs b r r =
-      ({i | b i = r} : Finset V).offDiag.image Sym2.mk.uncurry := by
-    ext z
-    rw [count_mem_blockPairs]
-    simp only [mem_image, mem_offDiag, mem_filter, mem_univ, true_and, Prod.exists,
-      Function.uncurry_apply_pair]
-    constructor
-    · rintro ⟨hd, hm⟩
-      induction z with
-      | _ i j =>
-        rw [Sym2.map_mk, Sym2.eq_iff] at hm
-        rw [Sym2.mk_isDiag_iff] at hd
-        exact ⟨i, j, ⟨hm.elim (·.1) (·.1), hm.elim (·.2) (·.2), hd⟩, rfl⟩
-    · rintro ⟨i, j, ⟨hi, hj, hij⟩, rfl⟩
-      exact ⟨Sym2.mk_isDiag_iff.not.2 hij, by rw [Sym2.map_mk, hi, hj]⟩
-  rw [himage, Sym2.card_image_offDiag, count_blockSize_eq_card]
+  rw [blockSize_eq_networkScience, ← NetworkScience.card_not_isDiag_sym2_map_eq_self b r]
+  congr 1
+  ext z
+  simp [count_mem_blockPairs]
 
 set_option linter.unusedSectionVars false in
 /-- **Eq. (1)** (`eq:simle_edges`), between two blocks: the edges between blocks `r ≠ s` can be
@@ -293,12 +166,6 @@ The collection's root library states these counts for the multigraph of a simple
 directed multigraph of a digraph, `NetworkScience.Multigraph.card_simpleGraph_blockEdges_eq` and
 `NetworkScience.Multigraph.Directed.card_digraph_blockEdges_eq`, proved by the argument above, class
 by class. The bridges identify their block counts and block sizes with this library's. -/
-
-omit [DecidableEq V] [Fintype β] in
-/-- The block sizes are those of `NetworkScience`. -/
-theorem blockSize_eq_networkScience (b : V → β) (r : β) :
-    blockSize b r = NetworkScience.blockSize b r :=
-  (NetworkScience.blockSize_eq_card b r).symm
 
 omit [Fintype β] in
 /-- The block counts of a simple graph are those of its multigraph in `NetworkScience`. -/

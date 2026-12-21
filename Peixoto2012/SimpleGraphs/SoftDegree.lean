@@ -666,17 +666,6 @@ private theorem poisson_zero (μ : ℝ) :
   rw [← h.tsum_eq]
   exact tsum_congr fun k => by ring
 
-/-- `(x + 1)^l ≤ 2^l (x^l + 1)` for `x ≥ 0`. -/
-private theorem add_one_pow_le {x : ℝ} (hx : 0 ≤ x) (l : ℕ) :
-    (x + 1) ^ l ≤ 2 ^ l * (x ^ l + 1) := by
-  rcases le_total x 1 with h | h
-  · calc (x + 1) ^ l ≤ 2 ^ l := pow_le_pow_left₀ (by linarith) (by linarith) l
-      _ ≤ 2 ^ l * (x ^ l + 1) :=
-        le_mul_of_one_le_right (by positivity) (by linarith [pow_nonneg hx l])
-  · calc (x + 1) ^ l ≤ (2 * x) ^ l := pow_le_pow_left₀ (by linarith) (by linarith) l
-      _ = 2 ^ l * x ^ l := mul_pow 2 x l
-      _ ≤ 2 ^ l * (x ^ l + 1) := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-
 /-- Poisson expected degrees have `⟨κ^l⟩ = O(⟨κ⟩^l)` (`claim:poisson`): for each `l` there is `C`
 with `∑_k k^l e^{-μ} μ^k / k! ≤ C μ^l` for every mean `μ ≥ 1`. -/
 theorem poisson_moment_le (l : ℕ) :
@@ -686,7 +675,7 @@ theorem poisson_moment_le (l : ℕ) :
   | zero => exact ⟨1, fun μ _ => by rw [poisson_zero, pow_zero, mul_one]⟩
   | succ l ih =>
     obtain ⟨C, hC⟩ := ih
-    refine ⟨2 ^ l * (C + 1), fun μ hμ => ?_⟩
+    refine ⟨2 ^ (l - 1) * (C + 1), fun μ hμ => ?_⟩
     have hμ0 : 0 ≤ μ := by linarith
     have hP : ∀ k : ℕ, 0 ≤ exp (-μ) * μ ^ k / k.factorial := fun k =>
       div_nonneg (mul_nonneg (exp_pos _).le (pow_nonneg hμ0 k)) (by positivity)
@@ -700,38 +689,39 @@ theorem poisson_moment_le (l : ℕ) :
       push_cast
       field_simp
       ring
-    -- `(X+1)^l ≤ 2^l (X^l + 1)`
+    -- `(X+1)^l ≤ 2^(l-1) (X^l + 1)`
     have hle : ∀ k : ℕ, ((k : ℝ) + 1) ^ l * (exp (-μ) * μ ^ k / k.factorial) ≤
-        2 ^ l * ((k : ℝ) ^ l * (exp (-μ) * μ ^ k / k.factorial)) +
-          2 ^ l * ((k : ℝ) ^ 0 * (exp (-μ) * μ ^ k / k.factorial)) := by
+        2 ^ (l - 1) * ((k : ℝ) ^ l * (exp (-μ) * μ ^ k / k.factorial)) +
+          2 ^ (l - 1) * ((k : ℝ) ^ 0 * (exp (-μ) * μ ^ k / k.factorial)) := by
       intro k
       calc ((k : ℝ) + 1) ^ l * (exp (-μ) * μ ^ k / k.factorial)
-          ≤ 2 ^ l * ((k : ℝ) ^ l + 1) * (exp (-μ) * μ ^ k / k.factorial) :=
-            mul_le_mul_of_nonneg_right (add_one_pow_le (Nat.cast_nonneg k) l) (hP k)
+          ≤ 2 ^ (l - 1) * ((k : ℝ) ^ l + 1) * (exp (-μ) * μ ^ k / k.factorial) :=
+            mul_le_mul_of_nonneg_right
+              (by simpa using add_pow_le (Nat.cast_nonneg (α := ℝ) k) zero_le_one l) (hP k)
         _ = _ := by ring
-    have hs1 := (poisson_summable l hμ0).mul_left (2 ^ l)
-    have hs0 := (poisson_summable 0 hμ0).mul_left (2 ^ l)
+    have hs1 := (poisson_summable l hμ0).mul_left (2 ^ (l - 1))
+    have hs0 := (poisson_summable 0 hμ0).mul_left (2 ^ (l - 1))
     have hsum : ∑' k : ℕ, ((k : ℝ) + 1) ^ l * (exp (-μ) * μ ^ k / k.factorial) ≤
-        2 ^ l * (C * μ ^ l) + 2 ^ l * 1 := by
+        2 ^ (l - 1) * (C * μ ^ l) + 2 ^ (l - 1) * 1 := by
       calc ∑' k : ℕ, ((k : ℝ) + 1) ^ l * (exp (-μ) * μ ^ k / k.factorial)
-          ≤ ∑' k : ℕ, (2 ^ l * ((k : ℝ) ^ l * (exp (-μ) * μ ^ k / k.factorial)) +
-              2 ^ l * ((k : ℝ) ^ 0 * (exp (-μ) * μ ^ k / k.factorial))) :=
+          ≤ ∑' k : ℕ, (2 ^ (l - 1) * ((k : ℝ) ^ l * (exp (-μ) * μ ^ k / k.factorial)) +
+              2 ^ (l - 1) * ((k : ℝ) ^ 0 * (exp (-μ) * μ ^ k / k.factorial))) :=
             Summable.tsum_le_tsum hle
               (Summable.of_nonneg_of_le (fun k => mul_nonneg (by positivity) (hP k)) hle
                 (hs1.add hs0)) (hs1.add hs0)
-        _ = 2 ^ l * ∑' k : ℕ, (k : ℝ) ^ l * (exp (-μ) * μ ^ k / k.factorial) +
-              2 ^ l * ∑' k : ℕ, (k : ℝ) ^ 0 * (exp (-μ) * μ ^ k / k.factorial) := by
+        _ = 2 ^ (l - 1) * ∑' k : ℕ, (k : ℝ) ^ l * (exp (-μ) * μ ^ k / k.factorial) +
+              2 ^ (l - 1) * ∑' k : ℕ, (k : ℝ) ^ 0 * (exp (-μ) * μ ^ k / k.factorial) := by
             rw [Summable.tsum_add hs1 hs0, tsum_mul_left, tsum_mul_left]
-        _ ≤ 2 ^ l * (C * μ ^ l) + 2 ^ l * 1 := by
+        _ ≤ 2 ^ (l - 1) * (C * μ ^ l) + 2 ^ (l - 1) * 1 := by
             rw [poisson_zero]
             gcongr
             exact hC μ hμ
     have hμl : 1 ≤ μ ^ l := one_le_pow₀ hμ
     rw [hshift]
     calc μ * ∑' k : ℕ, ((k : ℝ) + 1) ^ l * (exp (-μ) * μ ^ k / k.factorial)
-        ≤ μ * (2 ^ l * (C * μ ^ l) + 2 ^ l * 1) := mul_le_mul_of_nonneg_left hsum hμ0
-      _ ≤ μ * (2 ^ l * (C * μ ^ l) + 2 ^ l * μ ^ l) := by gcongr
-      _ = 2 ^ l * (C + 1) * μ ^ (l + 1) := by ring
+        ≤ μ * (2 ^ (l - 1) * (C * μ ^ l) + 2 ^ (l - 1) * 1) := mul_le_mul_of_nonneg_left hsum hμ0
+      _ ≤ μ * (2 ^ (l - 1) * (C * μ ^ l) + 2 ^ (l - 1) * μ ^ l) := by gcongr
+      _ = 2 ^ (l - 1) * (C + 1) * μ ^ (l + 1) := by ring
 
 /-- With `⟨κ^l⟩_r = ⟨κ⟩_r^l` (`claim:poisson_lhs`), the left-hand side of Eq. (17) is
 `e_rs^{l+1} / (n_r n_s)^l`, which is at most `ε^l e_rs` when `e_rs ≤ ε n_r n_s`. -/

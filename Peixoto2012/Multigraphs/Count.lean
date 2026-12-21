@@ -249,10 +249,6 @@ section Count
 
 variable [Fintype V] [DecidableEq V] [Fintype β] [DecidableEq β]
 
-/-- `((n, 2)) = C(n + 1, 2)`. -/
-theorem count_multichoose_two (n : ℕ) : n.multichoose 2 = (n + 1).choose 2 := by
-  rw [Nat.multichoose_eq, show n + 2 - 1 = n + 1 by omega]
-
 omit [DecidableEq V] [Fintype β] [DecidableEq β] in
 /-- The unordered pairs of the class `s(r, s)` are the places `multiBlockPairs b r s` for an edge
 between `r` and `s`. -/
@@ -278,45 +274,20 @@ theorem count_filter_eq_multiBlockPairs (b : V → β) (r s : β) :
   rw [count_mem_multiBlockPairs]
   simp
 
-omit [DecidableEq V] [Fintype β] [DecidableEq β] in
-/-- Between two blocks `r ≠ s` an edge is never a self-loop: the places are those of a simple
-graph. -/
-theorem count_multiBlockPairs_eq_blockPairs (b : V → β) {r s : β} (hrs : r ≠ s) :
-    multiBlockPairs b r s = blockPairs b r s := by
-  ext z
-  rw [count_mem_multiBlockPairs, count_mem_blockPairs]
-  refine ⟨fun hm => ⟨fun hd => ?_, hm⟩, fun h => h.2⟩
-  induction z with
-  | _ i j =>
-    rw [Sym2.mk_isDiag_iff] at hd
-    subst hd
-    rw [Sym2.map_mk, Sym2.eq_iff] at hm
-    rcases hm with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact hrs (h1.symm.trans h2)
-    · exact hrs (h2.symm.trans h1)
-
 omit [Fintype β] in
 /-- Between two blocks `r ≠ s` there are `n_r n_s` places for an edge. -/
 theorem count_card_multiBlockPairs (b : V → β) {r s : β} (hrs : r ≠ s) :
     #(multiBlockPairs b r s) = blockSize b r * blockSize b s := by
-  rw [count_multiBlockPairs_eq_blockPairs b hrs, count_card_blockPairs b hrs]
+  simp only [blockSize_eq_networkScience]
+  rw [← count_filter_eq_multiBlockPairs, NetworkScience.card_sym2_map_eq_of_ne b hrs]
 
 omit [DecidableEq V] [Fintype β] in
 /-- Inside block `r` there are `((n_r, 2)) = n_r (n_r + 1) / 2` places for an edge, the `n_r`
 self-loops included. -/
 theorem count_card_multiBlockPairs_diag (b : V → β) (r : β) :
     #(multiBlockPairs b r r) = Nat.multichoose (blockSize b r) 2 := by
-  have hsym : multiBlockPairs b r r = ({i | b i = r} : Finset V).sym2 := by
-    ext z
-    rw [count_mem_multiBlockPairs, mem_sym2_iff]
-    induction z with
-    | _ i j =>
-      simp only [Sym2.map_mk, Sym2.eq_iff, Sym2.mem_iff, mem_filter, mem_univ, true_and]
-      constructor
-      · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩) a (rfl | rfl) <;> assumption
-      · intro h
-        exact Or.inl ⟨h i (Or.inl rfl), h j (Or.inr rfl)⟩
-  rw [hsym, card_sym2, count_blockSize_eq_card, count_multichoose_two]
+  rw [blockSize_eq_networkScience, ← count_filter_eq_multiBlockPairs,
+    NetworkScience.card_sym2_map_eq_self]
 
 set_option linter.unusedSectionVars false in
 /-- **Eq. (22)** (`eq:multi_edges`), between two blocks: `m` edges between blocks `r ≠ s` of a
@@ -334,47 +305,28 @@ theorem equation22_diag (b : V → β) (r : β) (m : ℕ) :
       Nat.multichoose (Nat.multichoose (blockSize b r) 2) m := by
   rw [count_natCard_multiset_mem, count_card_multiBlockPairs_diag]
 
-/-- A multiset of a finite type has `∑_{a ∈ class x} count a` elements in the class `x`. -/
-theorem count_card_filter_eq_sum {α γ : Type*} [Fintype α] [DecidableEq α] [DecidableEq γ]
-    (M : Multiset α) (f : α → γ) (x : γ) :
-    (M.filter (f · = x)).card = ∑ a with f a = x, M.count a := by
-  rw [← Multiset.sum_count_eq_card (s := univ) (fun a _ => mem_univ a), sum_filter]
-  simp_rw [Multiset.count_filter]
-
-/-- The number of edges on the unordered pair `{i, j}` of the multigraph with matrix `A`: `A_ij`
-for `i ≠ j` and `A_ii / 2` self-loops at `i` (written symmetrically in `i` and `j`, so that it is
-defined for every matrix). -/
-def count_pairCount (A : V → V → ℕ) : Sym2 V → ℕ :=
-  Sym2.lift ⟨fun i j => if i = j then A i j / 2 else (A i j + A j i) / 2, fun i j => by
-    by_cases h : i = j
-    · subst h
-      rfl
-    · dsimp only
-      rw [ite_eq_right h, ite_eq_right (Ne.symm h), Nat.add_comm]⟩
-
-omit [Fintype V] in
-theorem count_pairCount_mk (A : V → V → ℕ) (i j : V) :
-    count_pairCount A s(i, j) = if i = j then A i j / 2 else (A i j + A j i) / 2 :=
-  rfl
-
-/-- The multiset of the edges of the multigraph with matrix `A`. -/
-def count_edgeMultiset (A : V → V → ℕ) : Multiset (Sym2 V) :=
-  ∑ z, Multiset.replicate (count_pairCount A z) z
-
-/-- The multiset of the edges of the multigraph with matrix `A` has `count_pairCount A z` copies
-of the unordered pair `z`. -/
-theorem count_count_edgeMultiset (A : V → V → ℕ) (z : Sym2 V) :
-    (count_edgeMultiset A).count z = count_pairCount A z := by
-  simp [count_edgeMultiset, Multiset.count_sum', Multiset.count_replicate]
+omit [Fintype β] in
+/-- The block counts of a symmetric matrix with even diagonal are those of its multigraph in
+`NetworkScience`. -/
+theorem blockEdges_adj_eq (b : V → β) (G : NetworkScience.Multigraph V) (r s : β) :
+    blockEdges b G.adj r s = G.blockEdges b r s := by
+  rw [NetworkScience.Multigraph.blockEdges_eq_sum_ite, blockEdges]
 
 omit [Fintype β] in
-/-- The block counts of the matrix of a multiset `M` of unordered pairs (`A_ij` the number of
-copies of `{i, j}` for `i ≠ j`, `A_ii` twice the number of copies of `{i, i}`): the number of
-elements of `M` in the class `s(r, s)`, twice inside a block. -/
-theorem count_blockEdges_multiset (b : V → β) (M : Multiset (Sym2 V)) (r s : β) :
-    blockEdges b (fun i j => (if i = j then 2 else 1) * M.count s(i, j)) r s =
-      (if r = s then 2 else 1) * (M.filter (Sym2.map b · = s(r, s))).card := by
-  rw [count_blockEdges_sym2 b (fun z => M.count z), count_card_filter_eq_sum]
+/-- A multigraph is its matrix of edge counts (`NetworkScience.Multigraph.adj_ofAdj`,
+`ofAdj_adj`), so `multigraphCount` counts the multigraphs of `NetworkScience`. -/
+theorem multigraphCount_eq_natCard (b : V → β) (e : β → β → ℕ) :
+    multigraphCount b e =
+      Nat.card {G : NetworkScience.Multigraph V // ∀ r s, G.blockEdges b r s = e r s} :=
+  Nat.card_congr
+    { toFun := fun A => ⟨NetworkScience.Multigraph.ofAdj A.1, fun r s => by
+        rw [← blockEdges_adj_eq, NetworkScience.Multigraph.adj_ofAdj A.2.1.1 A.2.1.2]
+        exact A.2.2 r s⟩
+      invFun := fun G => ⟨G.1.adj, ⟨G.1.adj_comm, G.1.even_adj_self⟩, fun r s => by
+        rw [blockEdges_adj_eq]
+        exact G.2 r s⟩
+      left_inv := fun A => Subtype.ext (NetworkScience.Multigraph.adj_ofAdj A.2.1.1 A.2.1.2)
+      right_inv := fun G => Subtype.ext (NetworkScience.Multigraph.ofAdj_adj G.1) }
 
 /-- The multigraphs with block counts `e` are counted class by class: `((N_x, k_x))` choices, with
 repetition, of the `k_x` edges of the class `x` of unordered pairs of blocks among its `N_x`
@@ -383,53 +335,8 @@ theorem count_multigraphCount_eq_prod (b : V → β) {e : β → β → ℕ}
     (he : IsUndirectedBlockMatrix e) :
     multigraphCount b e = ∏ x, Nat.multichoose (#({z | Sym2.map b z = x} : Finset (Sym2 V)))
       (count_classTarget e he.1 x) := by
-  rw [← natCard_multiset_filter_card_fiber_eq univ (Sym2.map b) (count_classTarget e he.1),
-    multigraphCount]
-  let g : Multiset (Sym2 V) → V → V → ℕ := fun M i j =>
-    (if i = j then 2 else 1) * M.count s(i, j)
-  have hgf : ∀ A, IsMultigraph A → g (count_edgeMultiset A) = A := by
-    intro A hA
-    funext i j
-    simp only [g, count_count_edgeMultiset, count_pairCount_mk]
-    by_cases hij : i = j
-    · subst hij
-      obtain ⟨c, hc⟩ := hA.2 i
-      rw [ite_eq_left rfl, ite_eq_left rfl, hc]
-      omega
-    · rw [ite_eq_right hij, ite_eq_right hij, one_mul, hA.1 j i]
-      omega
-  have hfg : ∀ M, count_edgeMultiset (g M) = M := by
-    intro M
-    ext z
-    rw [count_count_edgeMultiset]
-    induction z with
-    | _ i j =>
-      simp only [g, count_pairCount_mk]
-      by_cases hij : i = j
-      · subst hij
-        rw [ite_eq_left rfl, ite_eq_left rfl]
-        omega
-      · rw [ite_eq_right hij, ite_eq_right hij, ite_eq_right (Ne.symm hij), Sym2.eq_swap (a := j)]
-        omega
-  have hblock : ∀ M r s, blockEdges b (g M) r s =
-      (if r = s then 2 else 1) * (M.filter (Sym2.map b · = s(r, s))).card :=
-    fun M r s => count_blockEdges_multiset b M r s
-  refine count_natCard_congr count_edgeMultiset g ?_ ?_ (fun A hA => hgf A hA.1) (fun M _ => hfg M)
-  · rintro A ⟨hA, hAe⟩
-    refine ⟨fun _ _ => mem_univ _, (count_forall_classTarget_iff he _).2 fun r s => ?_⟩
-    rw [← hblock, hgf A hA]
-    exact hAe r s
-  · rintro M ⟨-, hM⟩
-    refine ⟨⟨fun i j => ?_, fun i => ?_⟩, fun r s => ?_⟩
-    · simp only [g]
-      by_cases hij : i = j
-      · subst hij
-        rfl
-      · rw [ite_eq_right hij, ite_eq_right (Ne.symm hij), Sym2.eq_swap]
-    · simp only [g, ↓reduceIte]
-      exact even_two_mul _
-    · rw [hblock]
-      exact (count_forall_classTarget_iff he _).1 hM r s
+  rw [multigraphCount_eq_natCard]
+  exact NetworkScience.Multigraph.card_blockEdges_eq_prod_sym2 b he.1 he.2
 
 /-- The multigraphs with block counts `e` and no repeated edge are counted class by class:
 `C(N_x, k_x)` choices of the `k_x` edges of the class `x` among its `N_x` places. -/
@@ -439,91 +346,70 @@ theorem count_noRepeat_eq_prod (b : V → β) {e : β → β → ℕ} (he : IsUn
       ∏ x, (#({z | Sym2.map b z = x} : Finset (Sym2 V))).choose (count_classTarget e he.1 x) := by
   rw [← card_powerset_filter_card_fiber_eq univ (Sym2.map b) (count_classTarget e he.1),
     ← Nat.card_eq_finsetCard]
-  let g : Finset (Sym2 V) → V → V → ℕ := fun F i j =>
-    (if i = j then 2 else 1) * if s(i, j) ∈ F then 1 else 0
-  let f : (V → V → ℕ) → Finset (Sym2 V) := fun A => {z | count_pairCount A z ≠ 0}
-  have hgf : ∀ A, IsMultigraph A → (∀ i j, i ≠ j → A i j ≤ 1) → (∀ i, A i i ≤ 2) →
-      g (f A) = A := by
-    intro A hA h1 h2
-    funext i j
-    simp only [g, f, mem_filter, mem_univ, true_and, count_pairCount_mk]
-    by_cases hij : i = j
-    · subst hij
-      obtain ⟨c, hc⟩ := hA.2 i
-      have := h2 i
-      rw [ite_eq_left rfl, ite_eq_left rfl]
-      split_ifs <;> omega
-    · rw [ite_eq_right hij, ite_eq_right hij, one_mul, hA.1 j i]
-      have := h1 i j hij
-      split_ifs <;> omega
-  have hfg : ∀ F, f (g F) = F := by
+  -- the multigraph whose edges are the pairs of `F`, each of them once
+  let G : Finset (Sym2 V) → NetworkScience.Multigraph V :=
+    fun F => ⟨fun z => if z ∈ F then 1 else 0⟩
+  have hG : ∀ F, (∀ r s, (G F).blockEdges b r s = e r s) ↔
+      ∀ x, #{z ∈ F | Sym2.map b z = x} = count_classTarget e he.1 x := by
     intro F
-    ext z
-    simp only [f, mem_filter, mem_univ, true_and]
-    induction z with
-    | _ i j =>
-      simp only [g, count_pairCount_mk]
-      by_cases hij : i = j
-      · subst hij
-        rw [ite_eq_left rfl, ite_eq_left rfl]
-        split_ifs with h <;> simp [h]
-      · rw [ite_eq_right hij, ite_eq_right hij, ite_eq_right (Ne.symm hij), Sym2.eq_swap (a := j)]
-        split_ifs with h <;> simp [h]
-  have hblock : ∀ F r s, blockEdges b (g F) r s =
-      (if r = s then 2 else 1) * #{z ∈ F | Sym2.map b z = s(r, s)} :=
-    fun F r s => count_blockEdges_indicator b F r s
-  refine count_natCard_congr f g ?_ ?_ (fun A hA => hgf A hA.1 hA.2.2.1 hA.2.2.2)
-    (fun F _ => hfg F)
-  · rintro A ⟨hA, hAe, h1, h2⟩
-    rw [mem_filter, mem_powerset]
-    refine ⟨subset_univ _, (count_forall_classTarget_iff he _).2 fun r s => ?_⟩
-    rw [← hblock, hgf A hA h1 h2]
-    exact hAe r s
-  · intro F hF
-    rw [mem_filter] at hF
-    refine ⟨⟨fun i j => ?_, fun i => ?_⟩, fun r s => ?_, fun i j hij => ?_, fun i => ?_⟩
-    · simp only [g]
-      by_cases hij : i = j
-      · subst hij
-        rfl
-      · rw [ite_eq_right hij, ite_eq_right (Ne.symm hij), Sym2.eq_swap]
-    · simp only [g, ↓reduceIte]
-      exact even_two_mul _
-    · rw [hblock]
-      exact (count_forall_classTarget_iff he _).1 hF.2 r s
-    · simp only [g]
-      rw [ite_eq_right hij, one_mul]
+    rw [NetworkScience.Multigraph.blockEdges_eq_iff _ b he.1 he.2]
+    refine forall_congr' fun x => ?_
+    rw [show #{z ∈ F | Sym2.map b z = x} = ∑ z with z.map b = x, (G F).mult z by
+      simp [G, inter_comm, ← filter_mem_eq_inter]]
+    rfl
+  symm
+  refine Nat.card_eq_of_bijective (fun F => ⟨(G F.1).adj,
+    ⟨(G F.1).adj_comm, (G F.1).even_adj_self⟩, fun r s => ?_, fun i j hij => ?_, fun i => ?_⟩)
+    ⟨fun F F' h => ?_, ?_⟩
+  · rw [blockEdges_adj_eq]
+    exact (hG _).2 (mem_filter.1 F.2).2 r s
+  · rw [NetworkScience.Multigraph.adj_of_ne _ hij]
+    dsimp only [G]
+    split_ifs <;> omega
+  · rw [NetworkScience.Multigraph.adj_self]
+    dsimp only [G]
+    split_ifs <;> omega
+  · have h' := congrArg NetworkScience.Multigraph.mult
+      (NetworkScience.Multigraph.adj_injective (congrArg Subtype.val h))
+    refine Subtype.ext (Finset.ext fun z => ?_)
+    have hz := congrFun h' z
+    dsimp only [G] at hz
+    split_ifs at hz <;> simp_all
+  · rintro ⟨A, hA, hAe, h1, h2⟩
+    have hle : ∀ z, (NetworkScience.Multigraph.ofAdj A).mult z ≤ 1 := by
+      intro z
+      induction z with
+      | _ i j =>
+        by_cases hij : i = j
+        · subst hij
+          rw [NetworkScience.Multigraph.ofAdj_mult_self]
+          have := h2 i
+          omega
+        · rw [NetworkScience.Multigraph.ofAdj_mult_of_ne (hA.1 i j) hij]
+          exact h1 i j hij
+    have hGA : (G {z | (NetworkScience.Multigraph.ofAdj A).mult z = 1}).adj = A := by
+      rw [show G _ = NetworkScience.Multigraph.ofAdj A from
+        NetworkScience.Multigraph.ext (funext fun z => ?_),
+        NetworkScience.Multigraph.adj_ofAdj hA.1 hA.2]
+      have := hle z
+      simp only [G, mem_filter, mem_univ, true_and]
       split_ifs <;> omega
-    · simp only [g, ↓reduceIte]
-      split_ifs <;> omega
-
-omit [Fintype β] in
-/-- The block counts of a symmetric matrix with even diagonal are those of its multigraph in
-`NetworkScience`. -/
-theorem blockEdges_adj_eq (b : V → β) (G : NetworkScience.Multigraph V) (r s : β) :
-    blockEdges b G.adj r s = G.blockEdges b r s := by
-  rw [NetworkScience.Multigraph.blockEdges_eq_sum_ite, blockEdges]
+    refine ⟨⟨_, mem_filter.2 ⟨mem_powerset.2 (subset_univ _), (hG _).1 fun r s => ?_⟩⟩,
+      Subtype.ext hGA⟩
+    rw [← blockEdges_adj_eq]
+    exact (congrArg (blockEdges b · r s) hGA).trans (hAe r s)
 
 /-- **Eq. (23)** (`eq:omega_multi`): the number of multigraphs with block counts `e` is
 `Ω = ∏_{r ≥ s} Ω_rs`. Proof: `NetworkScience.Multigraph.card_blockEdges_eq`, which places the edges
-of each class of pairs of blocks, `Ω_rs` of Eq. (22) ways, independently; a multigraph is its
-matrix of edge counts (`NetworkScience.Multigraph.adj_ofAdj`, `ofAdj_adj`). -/
+of each class of pairs of blocks, `Ω_rs` of Eq. (22) ways, independently
+(`multigraphCount_eq_natCard`). -/
 theorem equation23 [LinearOrder β] (b : V → β) {e : β → β → ℕ}
     (he : IsUndirectedBlockMatrix e) :
     multigraphCount b e =
       (∏ r, ∏ s with s < r, Nat.multichoose (blockSize b r * blockSize b s) (e r s)) *
         ∏ r, Nat.multichoose (Nat.multichoose (blockSize b r) 2) (e r r / 2) := by
   simp only [blockSize_eq_networkScience]
-  rw [← NetworkScience.Multigraph.card_blockEdges_eq b he.1 he.2, multigraphCount]
-  exact Nat.card_congr
-    { toFun := fun A => ⟨NetworkScience.Multigraph.ofAdj A.1, fun r s => by
-        rw [← blockEdges_adj_eq, NetworkScience.Multigraph.adj_ofAdj A.2.1.1 A.2.1.2]
-        exact A.2.2 r s⟩
-      invFun := fun G => ⟨G.1.adj, ⟨G.1.adj_comm, G.1.even_adj_self⟩, fun r s => by
-        rw [blockEdges_adj_eq]
-        exact G.2 r s⟩
-      left_inv := fun A => Subtype.ext (NetworkScience.Multigraph.adj_ofAdj A.2.1.1 A.2.1.2)
-      right_inv := fun G => Subtype.ext (NetworkScience.Multigraph.ofAdj_adj G.1) }
+  rw [multigraphCount_eq_natCard, NetworkScience.Multigraph.card_blockEdges_eq b he.1 he.2]
 
 /-- **Eq. (27)** (`eq:omega_multi_dir`): the number of directed multigraphs with block counts
 `e` is `∏_rs ((n_r n_s, e_rs))`. Proof: `NetworkScience.Multigraph.Directed.card_blockEdges_eq`, a
@@ -560,7 +446,8 @@ theorem count_sum_classTarget_sq_le (b : V → β) {e : β → β → ℕ}
       count_filter_eq_multiBlockPairs]
     by_cases hrs : r = s
     · subst hrs
-      rw [ite_eq_left rfl, ite_eq_left rfl, count_card_multiBlockPairs_diag, count_multichoose_two]
+      rw [ite_eq_left rfl, ite_eq_left rfl, count_card_multiBlockPairs_diag, Nat.multichoose_eq,
+        Nat.add_succ_sub_one]
       have hden : (((blockSize b r + 1).choose 2 : ℕ) : ℝ) =
           ((blockSize b r : ℝ) + 1) * blockSize b r / 2 := by
         rw [Nat.cast_choose_two]
@@ -601,8 +488,8 @@ theorem multi_simple_same (b : V → β) {e : β → β → ℕ} (he : IsUndirec
       rw [count_filter_eq_multiBlockPairs, count_classTarget_mk]
       by_cases hrs : r = s
       · subst hrs
-        rw [count_card_multiBlockPairs_diag, ite_eq_left rfl, count_multichoose_two,
-          Nat.choose_eq_zero_iff]
+        rw [count_card_multiBlockPairs_diag, ite_eq_left rfl, Nat.multichoose_eq,
+          Nat.add_succ_sub_one, Nat.choose_eq_zero_iff]
         intro h0
         rw [hne r r (by rw [show blockSize b r = 0 by omega, zero_mul])]
       · rw [count_card_multiBlockPairs b hrs, ite_eq_right hrs]
@@ -647,8 +534,9 @@ theorem multi_simple_same_entropy (b : V → β) {e : β → β → ℕ} (he : I
       rw [count_filter_eq_multiBlockPairs, count_classTarget_mk]
       by_cases hrs : r = s
       · subst hrs
-        rw [count_card_multiBlockPairs_diag, ite_eq_left rfl, count_multichoose_two,
-          Nat.choose_two_right, Nat.add_sub_cancel, Nat.mul_comm (blockSize b r + 1)]
+        rw [count_card_multiBlockPairs_diag, ite_eq_left rfl, Nat.multichoose_eq,
+          Nat.add_succ_sub_one, Nat.choose_two_right, Nat.add_sub_cancel,
+          Nat.mul_comm (blockSize b r + 1)]
         have := hdiag r
         omega
       · rw [count_card_multiBlockPairs b hrs, ite_eq_right hrs]

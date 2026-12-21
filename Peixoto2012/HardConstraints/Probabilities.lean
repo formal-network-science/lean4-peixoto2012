@@ -3,6 +3,7 @@ module
 public import Peixoto2012.HardConstraints.Configurations
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.RingTheory.Polynomial.Bernstein
 
 /-! # Sec. V: the probabilities of parallel edges and self-loops
 
@@ -102,46 +103,17 @@ private lemma law_card_onto_mul (hXY : Fintype.card X = Fintype.card Y) (A : Fin
 private lemma law_card_meet (B : Finset Y) {a m : ℕ} (hm : m ≤ a) :
     #{S ∈ (univ : Finset Y).powersetCard a | #(S ∩ B) = m} =
       (#B).choose m * (Fintype.card Y - #B).choose (a - m) := by
-  rw [← card_powersetCard m B, ← card_compl B, ← card_powersetCard (a - m) Bᶜ, ← card_product]
-  apply card_nbij' (fun S => (S ∩ B, S \ B)) (fun PQ => PQ.1 ∪ PQ.2)
-  · intro S hS
-    rw [mem_coe, mem_filter, mem_powersetCard] at hS
-    rw [mem_coe, mem_product, mem_powersetCard, mem_powersetCard]
-    refine ⟨⟨inter_subset_right, hS.2⟩, ⟨fun y hy => ?_, ?_⟩⟩
-    · exact mem_compl.2 (Finset.mem_sdiff.1 hy).2
-    · show #(S \ B) = a - m
-      have := card_sdiff_add_card_inter S B
-      omega
-  · rintro ⟨P, Q⟩ hPQ
-    rw [mem_coe, mem_product, mem_powersetCard, mem_powersetCard] at hPQ
-    obtain ⟨⟨hPB, hP⟩, ⟨hQB, hQ⟩⟩ := hPQ
-    have hdisj : Disjoint P Q :=
-      disjoint_of_subset_left hPB (disjoint_of_subset_right hQB disjoint_compl_right)
-    have hinter : (P ∪ Q) ∩ B = P := by
-      ext y
-      have h1 := @hPB y
-      have h2 := @hQB y
-      simp only [mem_inter, mem_union, mem_compl] at h1 h2 ⊢
-      tauto
-    rw [mem_coe, mem_filter, mem_powersetCard]
-    exact ⟨⟨subset_univ _, by rw [card_union_of_disjoint hdisj, hP, hQ]; omega⟩, by
-      rw [hinter, hP]⟩
-  · intro S _
-    ext y
-    simp only [mem_union, mem_inter, Finset.mem_sdiff]
-    tauto
-  · rintro ⟨P, Q⟩ hPQ
-    rw [mem_coe, mem_product, mem_powersetCard, mem_powersetCard] at hPQ
-    obtain ⟨⟨hPB, -⟩, ⟨hQB, -⟩⟩ := hPQ
-    ext y
-    · have h1 := @hPB y
-      have h2 := @hQB y
-      simp only [mem_inter, mem_union, mem_compl] at h1 h2 ⊢
-      tauto
-    · have h1 := @hPB y
-      have h2 := @hQB y
-      simp only [Finset.mem_sdiff, mem_union, mem_compl] at h1 h2 ⊢
-      tauto
+  have h := card_powerset_filter_card_fiber_eq (univ : Finset Y) (fun y => decide (y ∈ B))
+    fun x => if x then m else a - m
+  simp only [Fintype.prod_bool, Bool.forall_bool, decide_eq_true_eq, decide_eq_false_iff_not,
+    ite_true, Bool.false_eq_true, ite_false, filter_mem_eq_inter, univ_inter,
+    filter_notMem_eq_sdiff, ← compl_eq_univ_sdiff, card_compl] at h
+  rw [← h]
+  congr 1
+  ext S
+  have := card_sdiff_add_card_inter S B
+  simp only [mem_filter, mem_powersetCard, mem_powerset]
+  constructor <;> rintro ⟨h1, h2⟩ <;> refine ⟨?_, ?_⟩ <;> first | omega | simp_all
 
 end law_hypergeom
 
@@ -312,40 +284,28 @@ private lemma law_card_sdiff_pair {U : Finset T} {x y : T} (hx : x ∈ U) (hy : 
     (hxy : x ≠ y) : #(U \ {x, y}) = #U - 2 := by
   rw [card_sdiff_of_subset (insert_subset hx (singleton_subset_iff.2 hy)), card_pair hxy]
 
-/-- `(2(j + 1) - 1)!! = (2j + 1) (2j - 1)!!`. -/
-private lemma law_oddDF_succ (j : ℕ) :
-    (2 * (j + 1) - 1).doubleFactorial = (2 * j + 1) * (2 * j - 1).doubleFactorial := by
-  rw [show 2 * (j + 1) - 1 = 2 * j + 1 by omega, Nat.doubleFactorial_add_one]
-
-/-- The pairings of a set of `2n` elements number `(2n - 1)!!`, by pairing one element after the
-other. -/
+/-- The pairings of a set of `2n` elements number `(2n - 1)!!`
+(`Equiv.Perm.card_isPairing`, on the elements of `U`). -/
 private lemma law_card_pairOn : ∀ (n : ℕ) (U : Finset T), #U = 2 * n →
-    #(law_pairOn U) = (2 * n - 1).doubleFactorial
-  | 0, U, hU => by
-    rw [mul_zero, card_eq_zero] at hU
-    subst hU
-    have : law_pairOn (∅ : Finset T) = {1} := by
-      ext σ
-      simp only [law_mem_pairOn, notMem_empty, iff_false, not_not, mem_singleton]
-      constructor
-      · rintro ⟨-, h⟩; exact Equiv.ext h
-      · rintro rfl; simp
-    simp [this]
-  | n + 1, U, hU => by
-    obtain ⟨x, hx⟩ : U.Nonempty := by rw [← card_pos]; omega
-    have h := law_card_split (U := U) (x := x) (U.erase x) (fun _ => True)
-      (fun σ hσ _ => law_partner_mem hσ hx)
-    simp only [filter_true] at h
-    rw [h]
-    have hfib : ∀ y ∈ U.erase x,
-        #{σ ∈ law_pairOn U | σ x = y ∧ True} = (2 * n - 1).doubleFactorial := by
-      intro y hy
-      obtain ⟨hyx, hyU⟩ := mem_erase.1 hy
-      rw [law_card_fiber hx hyU (Ne.symm hyx) (fun _ => True) (fun _ => True)
-        (fun _ _ _ _ _ _ _ _ _ => Iff.rfl), filter_true]
-      exact law_card_pairOn n _ (by rw [law_card_sdiff_pair hx hyU (Ne.symm hyx), hU]; omega)
-    rw [sum_congr rfl hfib, sum_const, card_erase_of_mem hx, hU, smul_eq_mul, law_oddDF_succ]
-    congr 1
+    #(law_pairOn U) = (2 * n - 1).doubleFactorial := by
+  intro n U hU
+  have h := Equiv.Perm.card_isPairing (S := {x // x ∈ U}) (by simp [hU])
+  rw [Fintype.card_coe, hU] at h
+  rw [← h, ← Nat.card_eq_finsetCard]
+  symm
+  refine Nat.card_eq_of_bijective (fun τ => ⟨Equiv.Perm.ofSubtype τ.1, law_mem_pairOn.2
+    ⟨fun z => ?_, fun z => ?_⟩⟩) ⟨fun τ τ' h => Subtype.ext
+      (Equiv.Perm.ofSubtype_injective (congrArg Subtype.val h)), fun σ => ?_⟩
+  · rw [← Equiv.Perm.mul_apply, ← map_mul, τ.2.1, map_one, Equiv.Perm.one_apply]
+  · by_cases hz : z ∈ U
+    · rw [Equiv.Perm.ofSubtype_apply_of_mem _ hz]
+      exact iff_of_true (fun h => τ.2.2 _ (Subtype.ext h)) hz
+    · simp [Equiv.Perm.ofSubtype_apply_of_not_mem _ hz, hz]
+  · obtain ⟨h1, h2⟩ := law_mem_pairOn.1 σ.2
+    have hU' : ∀ z, σ.1 z ∈ U ↔ z ∈ U := fun z => by rw [← h2, ← h2, h1, ne_comm]
+    exact ⟨⟨σ.1.subtypePerm hU', Equiv.ext fun z => Subtype.ext (h1 z),
+      fun z h => (h2 z).2 z.2 (congrArg Subtype.val h)⟩,
+      Subtype.ext (Equiv.Perm.ofSubtype_subtypePerm hU' fun z => (h2 z).1)⟩
 
 /-- The pairings of `U` with no pair inside `K` (`K ⊆ U`, `#U` even, `2 #K ≤ #U`): the elements
 of `K` are paired one after the other, the first with one of the `#U - #K` elements outside `K`,
@@ -447,8 +407,7 @@ private lemma law_card_loopSet : ∀ (j : ℕ) (U K S : Finset T), K ⊆ U → S
           obtain ⟨e1, e2, e3⟩ := h5 z hzx hzy
           simp [e1, e2, e3, hzx, hzy]
       rw [sum_congr rfl hfib, sum_const, card_erase_of_mem hx, hS, smul_eq_mul, ← mul_assoc,
-        law_oddDF_succ]
-      congr 2
+        show 2 * (j + 1) - 1 = 2 * j + 1 by omega, Nat.doubleFactorial_add_one]
     · have hσx : σ x ∈ K := (mem_filter.1 (hq ▸ hx : x ∈ {z ∈ K | σ z ∈ K})).2
       refine mem_erase.2 ⟨(mem_erase.1 (law_partner_mem hσ hxU)).1, hq ▸ mem_filter.2 ⟨hσx, ?_⟩⟩
       rw [(law_mem_pairOn.1 hσ).1 x]
@@ -561,51 +520,27 @@ noncomputable def withinPairProb (n a b m : ℕ) : ℝ :=
 noncomputable def binomialMean (f : ℕ → ℝ) (k : ℕ) (p : ℝ) : ℝ :=
   ∑ j ∈ range (k + 1), f j * k.choose j * p ^ j * (1 - p) ^ (k - j)
 
-/-- `⟨k'⟩ = k p`: `j C(k, j) = k C(k - 1, j - 1)` and the binomial theorem. -/
+/-- `⟨k'⟩ = k p`: the mean of the Bernstein polynomials (`bernsteinPolynomial.sum_smul`). -/
 private lemma law_binomialMean_id (k : ℕ) (p : ℝ) :
     binomialMean (fun j => j) k p = k * p := by
-  unfold binomialMean
-  rcases k with _ | n
-  · simp
-  rw [sum_range_succ']
-  have h : ∀ i ∈ range (n + 1), ((i + 1 : ℕ) : ℝ) * ((n + 1).choose (i + 1) : ℕ) * p ^ (i + 1) *
-      (1 - p) ^ (n + 1 - (i + 1)) =
-        ((n + 1 : ℕ) : ℝ) * p * (p ^ i * (1 - p) ^ (n - i) * n.choose i) := by
-    intro i _
-    have e1 : ((n + 1 : ℕ) : ℝ) * n.choose i =
-        ((n + 1).choose (i + 1) : ℕ) * ((i + 1 : ℕ) : ℝ) := by
-      exact_mod_cast Nat.add_one_mul_choose_eq n i
-    rw [show n + 1 - (i + 1) = n - i by omega]
-    linear_combination (-(p ^ (i + 1) * (1 - p) ^ (n - i))) * e1
-  rw [sum_congr rfl h, ← mul_sum, ← add_pow, add_sub_cancel, one_pow]
-  simp
+  have h := congrArg (Polynomial.eval p) (bernsteinPolynomial.sum_smul ℝ k)
+  simp only [bernsteinPolynomial, Polynomial.eval_finsetSum, nsmul_eq_mul, Polynomial.eval_mul,
+    Polynomial.eval_pow, Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_natCast,
+    Polynomial.eval_one] at h
+  rw [binomialMean, ← h]
+  exact sum_congr rfl fun j _ => by ring
 
-/-- `⟨k'(k' - 1)⟩ = k (k - 1) p²`: `j (j - 1) C(k, j) = k (k - 1) C(k - 2, j - 2)` and the
-binomial theorem. -/
+/-- `⟨k'(k' - 1)⟩ = k (k - 1) p²`: the second factorial moment of the Bernstein polynomials
+(`bernsteinPolynomial.sum_mul_smul`). -/
 private lemma law_binomialMean_fall (k : ℕ) (p : ℝ) :
     binomialMean (fun j => j * (j - 1)) k p = k * (k - 1) * p ^ 2 := by
-  unfold binomialMean
-  rcases k with _ | _ | n
-  · simp
-  · simp [sum_range_succ]
-  rw [sum_range_succ', sum_range_succ']
-  have h : ∀ i ∈ range (n + 1), ((i + 1 + 1 : ℕ) : ℝ) * (((i + 1 + 1 : ℕ) : ℝ) - 1) *
-      ((n + 1 + 1).choose (i + 1 + 1) : ℕ) * p ^ (i + 1 + 1) * (1 - p) ^ (n + 1 + 1 - (i + 1 + 1)) =
-        ((n + 1 + 1 : ℕ) : ℝ) * (((n + 1 + 1 : ℕ) : ℝ) - 1) * p ^ 2 *
-          (p ^ i * (1 - p) ^ (n - i) * n.choose i) := by
-    intro i _
-    have e1 : ((n + 1 + 1 : ℕ) : ℝ) * (n + 1).choose (i + 1) =
-        ((n + 1 + 1).choose (i + 1 + 1) : ℕ) * ((i + 1 + 1 : ℕ) : ℝ) := by
-      exact_mod_cast Nat.add_one_mul_choose_eq (n + 1) (i + 1)
-    have e2 : ((n + 1 : ℕ) : ℝ) * n.choose i =
-        ((n + 1).choose (i + 1) : ℕ) * ((i + 1 : ℕ) : ℝ) := by
-      exact_mod_cast Nat.add_one_mul_choose_eq n i
-    rw [show n + 1 + 1 - (i + 1 + 1) = n - i by omega]
-    push_cast at e1 e2 ⊢
-    linear_combination (-((i : ℝ) + 1) * (p ^ (i + 2) * (1 - p) ^ (n - i))) * e1 +
-      (-((n : ℝ) + 2) * (p ^ (i + 2) * (1 - p) ^ (n - i))) * e2
-  rw [sum_congr rfl h, ← mul_sum, ← add_pow, add_sub_cancel, one_pow]
-  simp
+  have hc : ∀ n : ℕ, ((n * (n - 1) : ℕ) : ℝ) = n * (n - 1) := fun n => by cases n <;> simp
+  have h := congrArg (Polynomial.eval p) (bernsteinPolynomial.sum_mul_smul ℝ k)
+  simp only [bernsteinPolynomial, Polynomial.eval_finsetSum, nsmul_eq_mul, Polynomial.eval_mul,
+    Polynomial.eval_pow, Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_natCast,
+    Polynomial.eval_one, hc] at h
+  rw [binomialMean, ← h]
+  exact sum_congr rfl fun j _ => by ring
 
 /-- The moments of the binomial number `k'_i` of half-edges of `i` towards block `s`
 (`claim:binomial_k`, Sec. V B): `⟨k'⟩ = k p` and `⟨k'(k' - 1)⟩ = k (k - 1) p²` with

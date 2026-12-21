@@ -50,18 +50,12 @@ private lemma heur_mean_choose2 (k : ℕ) (p : ℝ) :
   ring
 
 omit [DecidableEq V] [Fintype β] in
-/-- `n_r` is the number of vertices `i` with `b i = r`. -/
-private lemma heur_blockSize (b : V → β) (r : β) : (blockSize b r : ℝ) = #{i | b i = r} := by
-  unfold blockSize
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-
-omit [DecidableEq V] [Fintype β] in
 /-- `n_r (∑_{i ∈ r} f_i / n_r) = ∑_{i ∈ r} f_i`, also when block `r` is empty. -/
 private lemma heur_size_mul (b : V → β) (r : β) (f : V → ℝ) :
     (blockSize b r : ℝ) * ((∑ i with b i = r, f i) / blockSize b r) = ∑ i with b i = r, f i := by
   rcases eq_or_ne (blockSize b r : ℝ) 0 with h | h
   · have hempty : ({i | b i = r} : Finset V) = ∅ := by
-      rw [heur_blockSize] at h
+      rw [count_blockSize_eq_card] at h
       exact Finset.card_eq_zero.mp (by exact_mod_cast h)
     simp [hempty]
   · field_simp
@@ -130,17 +124,14 @@ private lemma heur_double_sum (b : V → β) (c d : V → ℝ) (g : β → β �
   rw [Finset.sum_mul]
   exact Finset.sum_congr rfl fun s _ => by ring
 
-/-- `∑_{j ≠ i} F_j = ∑_j F_j - F_i`. -/
-private lemma heur_sum_ne (F : V → ℝ) (i : V) : ∑ j with j ≠ i, F j = ∑ j, F j - F i := by
-  rw [Finset.filter_ne', Finset.sum_erase_eq_sub (Finset.mem_univ i)]
-
 /-- The sum over the pairs `i ≠ j` is the sum over all the pairs minus the terms `i = j`:
 `∑_{i ≠ j} c_i d_j g(b_i, b_j) = ∑_{r, s} g(r, s) C_r D_s - ∑_r g(r, r) ∑_{i ∈ r} c_i d_i`. -/
 private lemma heur_offdiag (b : V → β) (c d : V → ℝ) (g : β → β → ℝ) :
     ∑ i, ∑ j with j ≠ i, c i * d j * g (b i) (b j) =
       ∑ r, ∑ s, g r s * (∑ i with b i = r, c i) * (∑ j with b j = s, d j) -
         ∑ r, g r r * ∑ i with b i = r, c i * d i := by
-  simp only [heur_sum_ne, Finset.sum_sub_distrib, heur_double_sum]
+  simp only [Finset.filter_ne', Finset.sum_erase_eq_sub (Finset.mem_univ _),
+    Finset.sum_sub_distrib, heur_double_sum]
   rw [← heur_single_sum b (fun i => c i * d i) (fun r => g r r)]
 
 /-- The mean of a pair term: `(2/x²) ⟨C(K_i, 2)⟩ ⟨C(K_j, 2)⟩` with `p_i = x/A`, `p_j = x/D`. When
@@ -205,7 +196,7 @@ private lemma heur_blockSize_unit {k : V → ℕ} {m : ℕ} (hm : 0 < m) (hk : �
     rw [not_nonempty_iff] at h
     simp only [Finset.univ_eq_empty, Finset.sum_empty] at hk
     omega
-  rw [heur_blockSize]
+  rw [count_blockSize_eq_card]
   simp
 
 /-- The heuristic value of `S_ghu` (simple graphs), from Eqs. (44)-(45), (48)-(49) and the

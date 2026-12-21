@@ -46,20 +46,20 @@ The theorems marked ★ are in the Challenge,
 
 | Paper | Lean | Statement |
 | --- | --- | --- |
-| Eqs. (1)–(2) ★ | [`equation2`](Peixoto2012/SimpleGraphs/Count.lean#L326) | the number of simple graphs with block counts `e` is `∏_{r>s} C(n_r n_s, e_rs) ∏_r C(C(n_r, 2), e_rr/2)` |
-| Eq. (8) ★ | [`equation8`](Peixoto2012/SimpleGraphs/Count.lean#L339), [`equation8_loopless`](Peixoto2012/SimpleGraphs/Count.lean#L350) | directed graphs: `∏_rs C(n_r n_s, e_rs)` with self-loops allowed, `C(n_r (n_r - 1), e_rr)` on the diagonal without them |
-| Eqs. (22)–(23), (27) ★ | [`equation23`](Peixoto2012/Multigraphs/Count.lean#L511), [`equation27`](Peixoto2012/Multigraphs/Count.lean#L531) | the numbers of multigraphs, with `((N, m)) = C(N + m - 1, m)` |
-| Eq. (5) ★ | [`equation5`](Peixoto2012/SimpleGraphs/Standard.lean#L377) | `S_g = ln Ω` is `(1/2) ∑_rs n_r n_s H(e_rs/(n_r n_s))` within explicit bounds |
+| Eqs. (1)–(2) ★ | [`equation2`](Peixoto2012/SimpleGraphs/Count.lean#L193) | the number of simple graphs with block counts `e` is `∏_{r>s} C(n_r n_s, e_rs) ∏_r C(C(n_r, 2), e_rr/2)` |
+| Eq. (8) ★ | [`equation8`](Peixoto2012/SimpleGraphs/Count.lean#L206), [`equation8_loopless`](Peixoto2012/SimpleGraphs/Count.lean#L217) | directed graphs: `∏_rs C(n_r n_s, e_rs)` with self-loops allowed, `C(n_r (n_r - 1), e_rr)` on the diagonal without them |
+| Eqs. (22)–(23), (27) ★ | [`equation23`](Peixoto2012/Multigraphs/Count.lean#L406), [`equation27`](Peixoto2012/Multigraphs/Count.lean#L417) | the numbers of multigraphs, with `((N, m)) = C(N + m - 1, m)` |
+| Eq. (5) ★ | [`equation5`](Peixoto2012/SimpleGraphs/Standard.lean#L371) | `S_g = ln Ω` is `(1/2) ∑_rs n_r n_s H(e_rs/(n_r n_s))` within explicit bounds |
 | Eq. (24) ★ | [`equation24`](Peixoto2012/Multigraphs/Standard.lean#L210) | the same for multigraphs, `(1/2) ∑_rs (n_r n_s + e_rs) H(n_r n_s/(n_r n_s + e_rs))` |
-| Eqs. (7), (26) | [`equation7`](Peixoto2012/SimpleGraphs/Standard.lean#L483), [`equation26`](Peixoto2012/Multigraphs/Standard.lean#L341) | the sparse limits, with the dropped terms bounded by `∑_rs e_rs²/(n_r n_s)` |
+| Eqs. (7), (26) | [`equation7`](Peixoto2012/SimpleGraphs/Standard.lean#L477), [`equation26`](Peixoto2012/Multigraphs/Standard.lean#L341) | the sparse limits, with the dropped terms bounded by `∑_rs e_rs²/(n_r n_s)` |
 | Eqs. (12)–(14) ★ | [`equation12`](Peixoto2012/SimpleGraphs/SoftMaximum.lean#L101) | a maximum of the soft degree-corrected entropy solves the Fermi system for some Lagrange multipliers |
 | Eqs. (15), (16) ★ | [`equation15`](Peixoto2012/SimpleGraphs/SoftDegree.lean#L240), [`equation16`](Peixoto2012/SimpleGraphs/SoftDegree.lean#L509) | the classical limit satisfies the constraints exactly, and there the entropy is Eq. (16) |
 | Eqs. (37)–(39) ★ | [`equation39`](Peixoto2012/HardConstraints/Configurations.lean#L157) | the number of configurations with block counts `e` is `∏_r (e_r!/∏_s e_rs!) ∏_{r<s} e_rs! ∏_r (e_rr - 1)!!` |
 | Eq. (35) | [`equation35_simple`](Peixoto2012/HardConstraints/Configurations.lean#L379), [`equation35_multigraph`](Peixoto2012/HardConstraints/Configurations.lean#L476) | the numbers of graphs are the numbers of configurations times the exact corrections `Ξ` |
-| Eqs. (36), (47) | [`equation36`](Peixoto2012/HardConstraints/Probabilities.lean#L151), [`equation47`](Peixoto2012/HardConstraints/Probabilities.lean#L502) | the probabilities of `m` parallel edges and of no self-loop in a random configuration |
-| Eqs. (50), (53), (58), (59) | [`equation50`](Peixoto2012/HardConstraints/Heuristic.lean#L236), [`equation53`](Peixoto2012/HardConstraints/Heuristic.lean#L423), [`equation58`](Peixoto2012/HardConstraints/Heuristic.lean#L340), [`equation59`](Peixoto2012/HardConstraints/Heuristic.lean#L481) | the value of the heuristic of Sec. V |
-| Eq. (60) | [`equation60`](Peixoto2012/Detection/LogLikelihood.lean#L188), [`L0_karrer_objectiveDC`](Peixoto2012/KarrerNewman.lean#L95) | the log-likelihood is `-2 S` of Eq. (16) plus a term of the degrees; at `L = 0` it is Karrer and Newman's objective |
-| Sec. VI A | [`mh_detailed_balance`](Peixoto2012/Detection/Sampler.lean#L484), [`mh_ergodic`](Peixoto2012/Detection/Sampler.lean#L529), [`mh_converges`](Peixoto2012/Detection/Sampler.lean#L598) | the edge-swap sampler is reversible, ergodic and converges to its target |
+| Eqs. (36), (47) | [`equation36`](Peixoto2012/HardConstraints/Probabilities.lean#L123), [`equation47`](Peixoto2012/HardConstraints/Probabilities.lean#L461) | the probabilities of `m` parallel edges and of no self-loop in a random configuration |
+| Eqs. (50), (53), (58), (59) | [`equation50`](Peixoto2012/HardConstraints/Heuristic.lean#L227), [`equation53`](Peixoto2012/HardConstraints/Heuristic.lean#L414), [`equation58`](Peixoto2012/HardConstraints/Heuristic.lean#L331), [`equation59`](Peixoto2012/HardConstraints/Heuristic.lean#L472) | the value of the heuristic of Sec. V |
+| Eq. (60) | [`equation60`](Peixoto2012/Detection/LogLikelihood.lean#L147), [`L0_karrer_objectiveDC`](Peixoto2012/KarrerNewman.lean#L95) | the log-likelihood is `-2 S` of Eq. (16) plus a term of the degrees; at `L = 0` it is Karrer and Newman's objective |
+| Sec. VI A | [`mh_detailed_balance`](Peixoto2012/Detection/Sampler.lean#L455), [`mh_ergodic`](Peixoto2012/Detection/Sampler.lean#L500), [`mh_converges`](Peixoto2012/Detection/Sampler.lean#L569) | the edge-swap sampler is reversible, ergodic and converges to its target |
 | Eq. (64) | [`equation64`](Peixoto2012/Detection/Bias.lean#L32) | the bias of `2E` times the plug-in mutual information of `E` samples is `(B - 1)² + O(1/E)` |
 
 The claims in running text are listed with their labels in [`paper_routes.tsv`](docs/Peixoto2012/paper_routes.tsv).

@@ -557,26 +557,6 @@ private lemma conf_factorial_two_mul (n : ℕ) :
       Nat.factorial_eq_mul_doubleFactorial, show 2 * n + 1 + 1 = 2 * (n + 1) by ring,
       Nat.doubleFactorial_two_mul]
 
-/-- For a symmetric `f`, `∑_{r < s} f_rs = (∑_rs f_rs - ∑_r f_rr) / 2`. -/
-private lemma conf_sum_lt_symm [LinearOrder β] (f : β → β → ℝ) (hf : ∀ r s, f r s = f s r) :
-    ∑ r, ∑ s with r < s, f r s = (∑ r, ∑ s, f r s - ∑ r, f r r) / 2 := by
-  have hsplit : ∀ r s, f r s = (if r < s then f r s else 0) + (if s < r then f s r else 0) +
-      (if r = s then f r s else 0) := by
-    intro r s
-    rcases lt_trichotomy r s with h | rfl | h
-    · simp [h, h.not_gt, h.ne]
-    · simp
-    · simp [h, h.not_gt, h.ne', hf r s]
-  have hswap : ∑ r, ∑ s with s < r, f s r = ∑ r, ∑ s with r < s, f r s := by
-    simp only [sum_filter]
-    rw [sum_comm]
-  have : ∑ r, ∑ s, f r s = 2 * ∑ r, ∑ s with r < s, f r s + ∑ r, f r r := by
-    conv_lhs => rw [sum_congr rfl fun r _ => sum_congr rfl fun s _ => hsplit r s]
-    simp only [sum_add_distrib, sum_ite_eq, mem_univ, ite_true, ← sum_filter]
-    rw [hswap]
-    ring
-  linarith
-
 /-- **Eq. (40)** (`eq:smdh`): `S_c = ln Ω ≅ -E - ∑_k N_k ln k! - (1/2) ∑_rs e_rs ln (e_rs/(e_r e_s))`
 (Stirling's `ln x! ≅ x ln x - x`), within
 `∑_r (1 + ln (1 + e_r)) + 3 ∑_rs (1 + ln (1 + e_rs))`.
@@ -632,8 +612,13 @@ theorem equation40 [LinearOrder β] (v : S → V) (b : V → β) {e : β → β 
       ∑ r, log ((∑ s, e r s).factorial : ℝ) - ∑ r, ∑ s, log ((e r s).factorial : ℝ) := by
     rw [← sum_sub_distrib]
     exact sum_congr rfl fun r _ => conf_log_multinomial (e r)
-  have hlt := conf_sum_lt_symm (fun r s => log ((e r s).factorial : ℝ))
-    fun r s => by rw [he.1 r s]
+  have hlt : ∑ r, ∑ s with r < s, log ((e r s).factorial : ℝ) =
+      (∑ r, ∑ s, log ((e r s).factorial : ℝ) - ∑ r, log ((e r r).factorial : ℝ)) / 2 := by
+    have h : (1 / 2) * ∑ r, ∑ s, log ((e r s).factorial : ℝ) =
+        ∑ r, ∑ s with r < s, log ((e r s).factorial : ℝ) +
+          (1 / 2) * ∑ r, log ((e r r).factorial : ℝ) :=
+      ent_sum_symm (β := βᵒᵈ) (fun r s => log ((e r s).factorial : ℝ)) fun r s => by rw [he.1 r s]
+    linarith
   have hdf : ∑ r, log ((e r r - 1).doubleFactorial : ℝ) =
       ∑ r, log ((e r r).factorial : ℝ) - ∑ r, (m r : ℝ) * log 2 -
         ∑ r, log ((m r).factorial : ℝ) := by

@@ -5,6 +5,7 @@ public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.Stochastic
 public import Mathlib.Order.Filter.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
 
@@ -68,34 +69,14 @@ section MarkovChain
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- The powers of a nonnegative matrix are nonnegative. -/
-private lemma mc_pow_nonneg (M : Matrix ι ι ℝ) (hM : ∀ i j, 0 ≤ M i j) (n : ℕ) (i j : ι) :
-    0 ≤ (M ^ n) i j := by
-  induction n generalizing i j with
-  | zero =>
-    rw [pow_zero, Matrix.one_apply]
-    split_ifs <;> norm_num
-  | succ n ih =>
-    rw [pow_succ, Matrix.mul_apply]
-    exact sum_nonneg fun l _ => mul_nonneg (ih i l) (hM l j)
-
 /-- A path of `a` steps from `i` to `l` followed by `b` steps from `l` to `j` bounds the
 `(a + b)`-step transition from below. -/
 private lemma mc_pow_add_ge (M : Matrix ι ι ℝ) (hM : ∀ i j, 0 ≤ M i j) (a b : ℕ) (i l j : ι) :
     (M ^ a) i l * (M ^ b) l j ≤ (M ^ (a + b)) i j := by
   rw [pow_add, Matrix.mul_apply]
   exact single_le_sum (f := fun l => (M ^ a) i l * (M ^ b) l j)
-    (fun l _ => mul_nonneg (mc_pow_nonneg M hM a i l) (mc_pow_nonneg M hM b l j)) (mem_univ l)
-
-/-- The powers of a stochastic matrix are stochastic. -/
-private lemma mc_pow_row_sum (M : Matrix ι ι ℝ) (hrow : ∀ i, ∑ j, M i j = 1) (n : ℕ) (i : ι) :
-    ∑ j, (M ^ n) i j = 1 := by
-  induction n generalizing i with
-  | zero => simp [Matrix.one_apply]
-  | succ n ih =>
-    simp only [pow_succ', Matrix.mul_apply]
-    rw [sum_comm]
-    simp only [← mul_sum, ih, mul_one, hrow]
+    (fun l _ => mul_nonneg (Matrix.pow_apply_nonneg hM a i l) (Matrix.pow_apply_nonneg hM b l j))
+    (mem_univ l)
 
 /-- A stationary vector is stationary for every power. -/
 private lemma mc_stationary_pow (M : Matrix ι ι ℝ) (π : ι → ℝ)
@@ -132,7 +113,7 @@ private lemma mc_primitive (M : Matrix ι ι ℝ) (hM : ∀ i j, 0 ≤ M i j)
   calc 0 < (M ^ a i) i i₀ * ((M ^ (t + 2)) i₀ i₀ * (M ^ b j) i₀ j) :=
         mul_pos (ha i) (mul_pos (hap t) (hb j))
     _ ≤ (M ^ a i) i i₀ * (M ^ (t + 2 + b j)) i₀ j :=
-        mul_le_mul_of_nonneg_left (mc_pow_add_ge M hM _ _ _ _ _) (mc_pow_nonneg M hM _ _ _)
+        mul_le_mul_of_nonneg_left (mc_pow_add_ge M hM _ _ _ _ _) (Matrix.pow_apply_nonneg hM _ _ _)
     _ ≤ (M ^ (a i + (t + 2 + b j))) i j := mc_pow_add_ge M hM _ _ _ _ _
 
 /-- A positive diagonal entry gives closed walks of lengths `2` and `3`. -/
@@ -201,7 +182,9 @@ private lemma mc_tendsto_pow (M : Matrix ι ι ℝ) (hM : ∀ i j, 0 ≤ M i j)
   obtain ⟨δ, hδ⟩ : ∃ δ, δ = (M ^ (N + 1)) i₀ l₀ := ⟨_, rfl⟩
   have hδpos : 0 < δ := hδ ▸ hN1 i₀ l₀
   have hQδ : ∀ a b, δ ≤ (M ^ (N + 1)) a b := fun a b => hδ ▸ hmin (a, b)
-  have hQrow : ∀ a, ∑ b, (M ^ (N + 1)) a b = 1 := mc_pow_row_sum M hrow (N + 1)
+  have hst : ∀ n, M ^ n ∈ Matrix.rowStochastic ℝ ι :=
+    fun n => pow_mem (Matrix.mem_rowStochastic_iff_sum.2 ⟨hM, hrow⟩) n
+  have hQrow : ∀ a, ∑ b, (M ^ (N + 1)) a b = 1 := Matrix.sum_row_of_mem_rowStochastic (hst _)
   obtain ⟨c, hc⟩ : ∃ c : ℝ, c = 1 - Fintype.card ι * δ := ⟨_, rfl⟩
   have hc0 : 0 ≤ c := by
     have : ∑ b, δ ≤ ∑ b, (M ^ (N + 1)) i₀ b := sum_le_sum fun b _ => hQδ i₀ b
@@ -211,25 +194,13 @@ private lemma mc_tendsto_pow (M : Matrix ι ι ℝ) (hM : ∀ i j, 0 ≤ M i j)
     have : (0 : ℝ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos
     rw [hc]
     nlinarith
-  -- the column `j`: one step averages it, `N + 1` steps contract its oscillation by `c`
-  have hstep1 : ∀ n a, (M ^ (n + 1)) a j = ∑ l, M a l * (M ^ n) l j := by
-    intro n a
-    rw [pow_succ', Matrix.mul_apply]
+  -- the column `j`: `N + 1` steps contract its oscillation by `c`
   have hstepQ : ∀ n a, (M ^ (N + 1 + n)) a j = ∑ l, (M ^ (N + 1)) a l * (M ^ n) l j := by
     intro n a
     rw [pow_add, Matrix.mul_apply]
-  have hosc1 : ∀ n a b, (M ^ n) a j - (M ^ n) b j ≤ 1 := by
-    intro n
-    induction n with
-    | zero =>
-      intro a b
-      simp only [pow_zero, Matrix.one_apply]
-      split_ifs <;> norm_num
-    | succ n ih =>
-      intro a b
-      rw [hstep1, hstep1]
-      have := mc_osc_step M 0 hM hrow (fun l => (M ^ n) l j) 1 ih a b
-      simpa using this
+  have hosc1 : ∀ n a b, (M ^ n) a j - (M ^ n) b j ≤ 1 := fun n a b => by
+    linarith [Matrix.le_one_of_mem_rowStochastic (hst n) (i := a) (j := j),
+      Matrix.nonneg_of_mem_rowStochastic (hst n) (i := b) (j := j)]
   have hosc : ∀ m r a b,
       (M ^ ((N + 1) * m + r)) a j - (M ^ ((N + 1) * m + r)) b j ≤ c ^ m := by
     intro m

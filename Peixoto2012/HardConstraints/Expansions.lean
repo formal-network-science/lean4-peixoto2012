@@ -44,22 +44,10 @@ private theorem exp_one_div_mul (p q : ℕ) :
     (fun n : ℕ => 1 / (n : ℝ) ^ p * (1 / (n : ℝ) ^ q)) = fun n : ℕ => 1 / (n : ℝ) ^ (p + q) := by
   funext n; rw [pow_add, one_div_mul_one_div]
 
-/-- `1/n^p → 0` for `p > 0`. -/
-private theorem exp_tendsto_pow (p : ℕ) (hp : 0 < p) :
-    Tendsto (fun n : ℕ => 1 / (n : ℝ) ^ p) atTop (nhds 0) := by
-  have := ((tendsto_pow_atTop (Nat.pos_iff_ne_zero.1 hp)).comp
-    (tendsto_natCast_atTop_atTop (R := ℝ))).inv_tendsto_atTop
-  exact this.congr (fun n => by simp)
-
 /-- `1/n^p = O(1)`. -/
 private theorem exp_pow_isBigO_one (p : ℕ) :
     (fun n : ℕ => 1 / (n : ℝ) ^ p) =O[atTop] (fun _ : ℕ => (1 : ℝ)) := by
   simpa using exp_pow_mono (Nat.zero_le p)
-
-/-- A finite sum of functions `O(g)` is `O(g)`. -/
-private theorem exp_sum {ι : Type*} (s : Finset ι) {A : ι → ℕ → ℝ} {g : ℕ → ℝ}
-    (h : ∀ i ∈ s, A i =O[atTop] g) : (fun n => ∑ i ∈ s, A i n) =O[atTop] g :=
-  (IsBigO.sum h).congr_left (fun n => Finset.sum_apply n s A)
 
 /-- Eventually `n > 0` and `a n + d ≥ a n/2`, for `a > 0`. -/
 private theorem exp_ev_lin (a d : ℝ) (ha : 0 < a) :
@@ -158,7 +146,7 @@ private theorem exp_prod_expand {ι : Type*} (s : Finset ι) (f g : ι → ℕ �
     have hr := hfg i (mem_insert_self i s)
     have hgi := hg i (mem_insert_self i s)
     have hG : (fun n => ∑ j ∈ s, g j n) =O[atTop] (fun n : ℕ => 1 / (n : ℝ) ^ 1) :=
-      exp_sum s (fun j hj => hg j (mem_insert_of_mem hj))
+      IsBigO.fun_sum (fun j hj => hg j (mem_insert_of_mem hj))
     have hP : (fun n => ∏ j ∈ s, f j n) =O[atTop] (fun _ : ℕ => (1 : ℝ)) := by
       have := ((isBigO_refl (fun _ : ℕ => (1 : ℝ)) atTop).add
         (hG.trans (exp_pow_isBigO_one 1))).add (hR.trans (exp_pow_isBigO_one 2))
@@ -180,22 +168,9 @@ private theorem exp_prod_one {ι : Type*} (s : Finset ι) (f : ι → ℕ → �
   have h := exp_prod_expand s f (fun j n => f j n - 1)
     (fun j _ => (isBigO_zero (E' := ℝ) _ _).congr_left (fun n => by ring)) hf
   have hG : (fun n => ∑ j ∈ s, (f j n - 1)) =O[atTop] (fun n : ℕ => 1 / (n : ℝ) ^ 1) :=
-    exp_sum s hf
+    IsBigO.fun_sum hf
   refine ((h.trans (exp_pow_mono (by norm_num))).add hG).congr (fun n => ?_) (fun n => rfl)
   ring
-
-/-- `|log x - (x - 1)| ≤ 2 (x - 1)²` for `|x - 1| ≤ 1/2`. -/
-private theorem exp_abs_log_sub_le {x : ℝ} (hx : |x - 1| ≤ 1 / 2) :
-    |log x - (x - 1)| ≤ 2 * (x - 1) ^ 2 := by
-  rw [abs_le] at hx
-  have hx0 : 0 < x := by linarith
-  have h1 := Real.log_le_sub_one_of_pos hx0
-  have h2 := Real.one_sub_inv_le_log_of_pos hx0
-  have h3 : x⁻¹ ≤ 1 - (x - 1) + 2 * (x - 1) ^ 2 := by
-    rw [inv_le_iff_one_le_mul₀ hx0]
-    nlinarith
-  rw [abs_le]
-  constructor <;> nlinarith
 
 /-- From `f = 1 + g + O(h)` with `f - 1 = O(u)`, `u → 0` and `u² = O(h)`: `log f = g + O(h)`. -/
 private theorem exp_log_expand {f g h u : ℕ → ℝ} (hu : Tendsto u atTop (nhds 0))
@@ -210,8 +185,14 @@ private theorem exp_log_expand {f g h u : ℕ → ℝ} (hu : Tendsto u atTop (nh
   have key : (fun n => log (f n) - (f n - 1)) =O[atTop] (fun n => (f n - 1) ^ 2) := by
     refine IsBigO.of_bound 2 ?_
     filter_upwards [hev] with n hn
-    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg (f n - 1))]
-    exact exp_abs_log_sub_le hn
+    -- `|log x - (x - 1)| ≤ |x - 1|² / (1 - |x - 1|)`
+    have h := abs_log_sub_add_sum_range_le (x := 1 - f n) (by rw [abs_sub_comm]; linarith) 1
+    simp only [sum_range_one, zero_add, pow_one, Nat.cast_zero, div_one, sub_sub_cancel,
+      abs_sub_comm 1 (f n), Nat.reduceAdd, sq_abs] at h
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg (f n - 1)),
+      show log (f n) - (f n - 1) = 1 - f n + log (f n) by ring]
+    refine h.trans ((div_le_iff₀ (by linarith)).2 ?_)
+    nlinarith [sq_nonneg (f n - 1)]
   have hsq : (fun n => (f n - 1) ^ 2) =O[atTop] (fun n => u n ^ 2) := hf.pow 2
   refine ((key.trans (hsq.trans hu2)).add hfg).congr (fun n => ?_) (fun n => rfl)
   ring
@@ -249,10 +230,10 @@ private theorem exp_assembly (P : ℕ → ℕ → ℝ) (a : ℕ) (v : ℕ → �
       (fun n => log (∑ m ∈ range (a + 1), (m.factorial : ℝ) * P n m) - v n) =O[atTop]
         (fun n : ℕ => 1 / (n : ℝ) ^ 3) := by
   have hR : (fun n => ∑ x ∈ range a, P n (x + 3)) =O[atTop] (fun n : ℕ => 1 / (n : ℝ) ^ 3) :=
-    exp_sum _ (fun x _ => h3 (x + 3) (by omega))
+    IsBigO.fun_sum (fun x _ => h3 (x + 3) (by omega))
   have hR' : (fun n => ∑ x ∈ range a, ((x + 3).factorial : ℝ) * P n (x + 3)) =O[atTop]
       (fun n : ℕ => 1 / (n : ℝ) ^ 3) :=
-    exp_sum _ (fun x _ => (h3 (x + 3) (by omega)).const_mul_left _)
+    IsBigO.fun_sum (fun x _ => (h3 (x + 3) (by omega)).const_mul_left _)
   have h01 : (fun n => P n 0 + P n 1 - 1 + v n) =O[atTop] (fun n : ℕ => 1 / (n : ℝ) ^ 3) := by
     refine (h2.neg_left.sub hR).congr' ?_ EventuallyEq.rfl
     filter_upwards [hsum] with n hn
@@ -266,7 +247,8 @@ private theorem exp_assembly (P : ℕ → ℕ → ℝ) (a : ℕ) (v : ℕ → �
     simp only [Nat.factorial_zero, Nat.factorial_one, Nat.factorial_two, Nat.cast_one,
       Nat.cast_ofNat, one_mul]
     ring
-  have hu : Tendsto (fun n : ℕ => 1 / (n : ℝ) ^ 2) atTop (nhds 0) := exp_tendsto_pow 2 (by norm_num)
+  have hu : Tendsto (fun n : ℕ => 1 / (n : ℝ) ^ 2) atTop (nhds 0) :=
+    tendsto_const_div_pow 1 2 two_ne_zero
   have hu2 : (fun n : ℕ => (1 / (n : ℝ) ^ 2) ^ 2) =O[atTop] (fun n : ℕ => 1 / (n : ℝ) ^ 3) :=
     (exp_pow_mono (by norm_num : 3 ≤ 4)).congr_left (fun n => by ring)
   have h3' : (fun n : ℕ => 1 / (n : ℝ) ^ 3) =O[atTop] (fun n : ℕ => 1 / (n : ℝ) ^ 2) :=
@@ -554,12 +536,6 @@ private def exp_fixEquiv {x y : T} (hxy : x ≠ y) :
     simp only [Perm.subtypePerm_apply]
     rw [exp_extend_apply, dite_eq_left z.2]
 
-omit [Fintype T] in
-/-- The restriction of a pairing to the other elements agrees with the pairing. -/
-private theorem exp_fixEquiv_apply {x y : T} (hxy : x ≠ y)
-    (σ : {σ : Perm T // IsPairing σ ∧ σ x = y}) (z : {z : T // z ≠ x ∧ z ≠ y}) :
-    ((exp_fixEquiv hxy σ).1 z : T) = σ.1 z := rfl
-
 end pairings
 
 open Equiv in
@@ -721,10 +697,6 @@ private theorem exp_moment {T : Type} [Fintype T] [DecidableEq T] (hT : Even (Fi
     exact exp_card_into hT A B hAB j f hf.1 hf.2)]
   rw [sum_const, smul_eq_mul, exp_card_inj, mul_assoc]
 
-/-- The first `a ≤ N` elements of `Fin N`. -/
-private theorem exp_card_lt (N a : ℕ) (h : a ≤ N) : #{x : Fin N | x.val < a} = a := by
-  rw [Fin.card_filter_val_lt]; omega
-
 /-- The `b` elements of `Fin N` after the first `a`, for `a + b ≤ N`. -/
 private theorem exp_card_between (N a b : ℕ) (h : a + b ≤ N) :
     #{x : Fin N | a ≤ x.val ∧ x.val < a + b} = b := by
@@ -732,7 +704,7 @@ private theorem exp_card_between (N a b : ℕ) (h : a + b ≤ N) :
       (univ.filter fun x : Fin N => x.val < a + b) \ (univ.filter fun x : Fin N => x.val < a) := by
     ext x; simp only [Finset.mem_sdiff, mem_filter, mem_univ, true_and]; omega
   rw [this, card_sdiff_of_subset (fun x => by simp only [mem_filter, mem_univ, true_and]; omega),
-    exp_card_lt N (a + b) h, exp_card_lt N a (by omega)]
+    Fin.card_filter_val_lt, Fin.card_filter_val_lt]
   omega
 
 /-- At most `a` of the first `a` half-edges are paired into the next `b`. -/
@@ -774,10 +746,11 @@ private theorem exp_within_moment (n a b j : ℕ) (hab : a + b ≤ 2 * n) :
   have := exp_moment (T := Fin (2 * n)) (by simp) (univ.filter fun x : Fin (2 * n) => x.val < a)
     (univ.filter fun x : Fin (2 * n) => a ≤ x.val ∧ x.val < a + b)
     (disjoint_filter.2 fun x _ h1 h2 => by omega) a
-    (exp_card_lt _ _ (by omega)).le
+    (Fin.card_filter_val_lt.trans_le (min_le_right _ _))
     (fun σ => #{x : Fin (2 * n) | x.val < a ∧ a ≤ (σ x).val ∧ (σ x).val < a + b}) (fun σ => by
       congr 1; ext x; simp only [mem_filter, mem_univ, true_and]) j
-  rw [exp_card_lt _ _ (by omega), exp_card_between _ _ _ hab, Fintype.card_fin] at this
+  rw [Fin.card_filter_val_lt, min_eq_right (by omega), exp_card_between _ _ _ hab,
+    Fintype.card_fin] at this
   exact_mod_cast this
 
 /-- Bonferroni bounds for a law on `{0, …, a}`: `|E[(M)₂] - 2 P(2)| ≤ E[(M)₃]` and
@@ -1013,13 +986,14 @@ theorem equation49 (k : ℕ) :
   have hc : (fun m : ℕ => (k.choose 2 : ℝ) / (2 * m)) =O[atTop] (fun m : ℕ => 1 / (m : ℝ) ^ 1) :=
     exp_inv_lin' 2 _ two_pos
   have := exp_log_expand (f := fun m => noLoopProb (2 * m) k)
-    (g := fun m => -((k.choose 2 : ℝ) / (2 * m))) (exp_tendsto_pow 1 one_pos)
+    (g := fun m => -((k.choose 2 : ℝ) / (2 * m))) (tendsto_const_div_pow 1 1 one_ne_zero)
     (((h.trans (exp_pow_mono (by norm_num))).sub hc).congr_left (fun m => by ring))
     (h.congr_left (fun m => by ring))
     ((isBigO_refl (fun m : ℕ => 1 / (m : ℝ) ^ 2) atTop).congr_left (fun m => by ring))
   exact this.congr_left (fun m => by ring)
 
-/-- **Eq. (52)**: `ln P_nl = -k⁺ k⁻ / e_rr + O(1/e_rr²)` for fixed `k⁺`, `k⁻`. -/
+/-- **Eq. (52)** (`eq:pnl_dir_approx`): `ln P_nl = -k⁺ k⁻ / e_rr + O(1/e_rr²)` for fixed `k⁺`,
+`k⁻`. -/
 theorem equation52 (kout kin : ℕ) :
     (fun e : ℕ => log (hypergeomProb e kout kin 0) + (kout * kin : ℝ) / e) =O[atTop]
       (fun e : ℕ => 1 / (e : ℝ) ^ 2) := by
@@ -1041,21 +1015,11 @@ theorem equation52 (kout kin : ℕ) :
   have hc : (fun e : ℕ => (kout * kin : ℝ) / e) =O[atTop] (fun e : ℕ => 1 / (e : ℝ) ^ 1) :=
     (exp_inv_lin' 1 (kout * kin : ℝ) one_pos).congr_left (fun e => by ring)
   have := exp_log_expand (f := fun e => hypergeomProb e kout kin 0)
-    (g := fun e => -((kout * kin : ℝ) / e)) (exp_tendsto_pow 1 one_pos)
+    (g := fun e => -((kout * kin : ℝ) / e)) (tendsto_const_div_pow 1 1 one_ne_zero)
     (((h'.trans (exp_pow_mono (by norm_num))).sub hc).congr_left (fun e => by ring))
     (h'.congr_left (fun e => by ring))
     ((isBigO_refl (fun e : ℕ => 1 / (e : ℝ) ^ 2) atTop).congr_left (fun e => by ring))
   exact this.congr_left (fun e => by ring)
-
-/-- `(M + j)! = M! (M + 1) ⋯ (M + j)`. -/
-private theorem exp_factorial_add (M j : ℕ) :
-    (M + j).factorial = M.factorial * ∏ i ∈ range j, (M + 1 + i) := by
-  induction j with
-  | zero => simp
-  | succ j ih => rw [← add_assoc, Nat.factorial_succ, ih, prod_range_succ]; ring
-
-/-- `0!! = 1`. -/
-private theorem exp_doubleFactorial_zero : Nat.doubleFactorial 0 = 1 := rfl
 
 /-- `P̂(m)` for `e_rr = 2n > 2k` as a product: `C(k, 2m) (2m - 1)!!` times `k - 2m` factors
 `1 + O(1/n)` and `m` factors `O(1/n)`. -/
@@ -1075,8 +1039,8 @@ private theorem exp_loop_eq {k m n : ℕ} (hm : 2 * m ≤ k) (hn : k + 1 ≤ n) 
     omega
   have e4 : 2 * (t + p + 2 * m + 1) - 1 = (2 * t + 2 * m + 1) + 2 * (p + m) := by omega
   have e5 : p + 2 * m - 2 * m = p := by omega
-  rw [e1, e3, e2, e4, e5, exp_factorial_add, exp_doubleFactorial_add, prod_range_add,
-    prod_div_distrib, prod_div_distrib, prod_const_one]
+  rw [e1, e3, e2, e4, e5, ← Nat.factorial_mul_ascFactorial, Nat.ascFactorial_eq_prod_range,
+    exp_doubleFactorial_add, prod_range_add, prod_div_distrib, prod_div_distrib, prod_const_one]
   have hA : ((∏ i ∈ range p, (2 * t + 2 * m + 2 + 1 + i) : ℕ) : ℝ) = ∏ x ∈ range p,
       (2 * ((t + p + 2 * m + 1 : ℕ) : ℝ) + (2 * (m : ℝ) - 2 * ((p + 2 * m : ℕ) : ℝ) + 1 + x)) := by
     rw [Nat.cast_prod]; exact prod_congr rfl fun i _ => by push_cast; ring
@@ -1133,7 +1097,7 @@ theorem phat (k : ℕ) :
   · unfold loopProb noLoopProb
     rw [ite_eq_left (by omega)]
     simp only [mul_zero, Nat.choose_zero_right, Nat.cast_one, zero_tsub,
-      exp_doubleFactorial_zero, one_mul, add_zero]
+      show Nat.doubleFactorial 0 = 1 from rfl, one_mul, add_zero]
     ring
   · by_cases hk : 2 ≤ k
     · have hG := exp_inv_lin 2 ((2 * 1 : ℝ) - 2 * k + 1 + 2 * ((k - 2 * 1 : ℕ) + (0 : ℕ))) two_pos
@@ -1220,7 +1184,7 @@ theorem equation57 (k : ℕ) :
   obtain ⟨h0, h1, hm⟩ := phat k
   have hR : (fun n : ℕ => ∑ x ∈ range k, ((2 * (x + 2)).doubleFactorial : ℝ) *
       loopProb (2 * n) k (x + 2)) =O[atTop] (fun n : ℕ => 1 / (n : ℝ) ^ 2) :=
-    exp_sum _ (fun x _ => ((hm (x + 2)).trans (exp_pow_mono (by omega))).const_mul_left _)
+    IsBigO.fun_sum (fun x _ => ((hm (x + 2)).trans (exp_pow_mono (by omega))).const_mul_left _)
   have hsum : (fun n : ℕ => ∑ m ∈ range (k + 1), ((2 * m).doubleFactorial : ℝ) *
       loopProb (2 * n) k m - 1 - (k.choose 2 : ℝ) / (2 * n)) =O[atTop]
       (fun n : ℕ => 1 / (n : ℝ) ^ 2) := by
@@ -1228,12 +1192,12 @@ theorem equation57 (k : ℕ) :
       (fun n => rfl)
     rw [exp_sum_split2 (fun m => ((2 * m).doubleFactorial : ℝ) * loopProb (2 * n) k m) k
       (fun m hm => by simp [exp_loop_zero _ k m (by omega)]), h0]
-    simp only [mul_zero, mul_one, exp_doubleFactorial_zero, Nat.cast_one, one_mul]
+    simp only [mul_zero, mul_one, show Nat.doubleFactorial 0 = 1 from rfl, Nat.cast_one, one_mul]
     norm_num
     ring
   have hc : (fun n : ℕ => (k.choose 2 : ℝ) / (2 * n)) =O[atTop] (fun n : ℕ => 1 / (n : ℝ) ^ 1) :=
     exp_inv_lin' 2 _ two_pos
-  exact exp_log_expand (exp_tendsto_pow 1 one_pos)
+  exact exp_log_expand (tendsto_const_div_pow 1 1 one_ne_zero)
     (((hsum.trans (exp_pow_mono (by norm_num))).add hc).congr_left (fun n => by ring)) hsum
     ((isBigO_refl (fun n : ℕ => 1 / (n : ℝ) ^ 2) atTop).congr_left (fun n => by ring))
 

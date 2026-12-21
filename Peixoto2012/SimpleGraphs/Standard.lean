@@ -263,12 +263,6 @@ lemma ent_sum_lt_add_diag_le [Fintype β] [LinearOrder β] (g : β → β → �
   gcongr
   exact single_le_sum (fun s _ => hg r s) (by simp)
 
-/-- A sum split into the terms `s ≠ r` and the term `s = r`. -/
-lemma ent_sum_ne_add [Fintype β] [DecidableEq β] (f : β → ℝ) (r : β) :
-    ∑ s, f s = ∑ s with s ≠ r, f s + f r := by
-  rw [← sum_filter_add_sum_filter_not univ (fun s => s ≠ r)]
-  simp [filter_eq']
-
 /-- The diagonal factor of Eq. (2), `Ω_rr = C(C(n, 2), e/2)`, against the compact form
 `(1/2) n² H(e / n²)`: Stirling's bounds for `C(n, 2)` places, then the gap of `ent_gap` between
 `C(n, 2)` and `n² / 2` places. -/
@@ -652,10 +646,10 @@ theorem equation9_loopless (b : V → β) {e : β → β → ℕ}
   set c : β → β → ℝ := fun r s => (n r * n s : ℝ) * binEntropy (e r s / (n r * n s)) with hc
   have hcomp : compactDirected n e = ∑ r, (∑ s with s ≠ r, c r s + c r r) := by
     rw [compactDirected]
-    exact sum_congr rfl fun r _ => ent_sum_ne_add (c r) r
+    exact sum_congr rfl fun r _ => by rw [filter_ne', sum_erase_add _ _ (mem_univ r)]
   have herr : ∑ r, ∑ s, log (1 + (n r : ℝ) * n s) =
       ∑ r, (∑ s with s ≠ r, log (1 + (n r : ℝ) * n s) + log (1 + (n r : ℝ) * n r)) :=
-    sum_congr rfl fun r _ => ent_sum_ne_add (fun s => log (1 + (n r : ℝ) * n s)) r
+    sum_congr rfl fun r _ => by rw [filter_ne', sum_erase_add _ _ (mem_univ r)]
   have hoffb : ∀ r, ∀ s ∈ univ.filter (· ≠ r),
       c r s - log (1 + n r * n s) ≤ log ((n r * n s).choose (e r s) : ℝ) ∧
         log ((n r * n s).choose (e r s) : ℝ) ≤ c r s := fun r s hs =>

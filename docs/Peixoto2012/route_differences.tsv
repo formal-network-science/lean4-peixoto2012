@@ -19,6 +19,7 @@ eq:pnl	-eq:pnl_product	Eq. (47) is proved by the sequential argument of Eq. (46)
 eq:lnp01	-eq:hypergeom	uses the formula of Eq. (36) (hypergeomProb), not the theorem that it is the law of the pairing
 eq:lnmfact	-eq:hypergeom	uses the formula of Eq. (36) (hypergeomProb), not the theorem that it is the law of the pairing
 eq:lnpnl	-eq:pnl	uses P_nl in the product form of Eq. (46), from which the paper derives Eq. (47)
+eq:pnl_dir_approx	-eq:pnl_dir	expands the right-hand side of Eq. (51) (hypergeomProb at m = 0), not the theorem that it is the probability of no self-loop
 claim:phat	-eq:pnl	P̂(0) = P_nl compares the formulas (loopProb and noLoopProb, the right-hand side of Eq. (47))
 eq:shdu	-eq:lnp01	the heuristic value is defined from the leading term of Eq. (48); Eq. (48) is proved separately
 eq:shdu	-eq:lnpnl	the heuristic value is defined from the leading term of Eq. (49); Eq. (49) is proved separately

@@ -57,47 +57,6 @@ noncomputable def softSimpleClassicalTrunc {K : Type*} [Fintype K] (L : ℕ) (κ
       ∑ l ∈ range L, (e r s / (rowSum e r * rowSum e s)) ^ (l + 2) *
         degreeMoment κ n r (l + 2) * degreeMoment κ n s (l + 2) / ((l + 1) * (l + 2))
 
-omit [DecidableEq V] in
-/-- `∑_rs f_rs ∑_{i ∈ r} ∑_{j ∈ s} g_ij = ∑_ij f_{b_i b_j} g_ij`: a sum over pairs of vertices
-grouped by the pair of their blocks. -/
-private theorem ll_regroup (b : V → β) (g : V → V → ℝ) (f : β → β → ℝ) :
-    ∑ r, ∑ s, f r s * ∑ i, ∑ j, (if b i = r ∧ b j = s then g i j else 0) =
-      ∑ i, ∑ j, f (b i) (b j) * g i j := by
-  simp only [mul_sum]
-  calc ∑ r, ∑ s, ∑ i, ∑ j, f r s * (if b i = r ∧ b j = s then g i j else 0)
-      = ∑ r, ∑ i, ∑ s, ∑ j, f r s * (if b i = r ∧ b j = s then g i j else 0) :=
-        sum_congr rfl fun _ _ => sum_comm
-    _ = ∑ r, ∑ i, ∑ j, ∑ s, f r s * (if b i = r ∧ b j = s then g i j else 0) :=
-        sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => sum_comm
-    _ = ∑ i, ∑ r, ∑ j, ∑ s, f r s * (if b i = r ∧ b j = s then g i j else 0) := sum_comm
-    _ = ∑ i, ∑ j, ∑ r, ∑ s, f r s * (if b i = r ∧ b j = s then g i j else 0) :=
-        sum_congr rfl fun _ _ => sum_comm
-    _ = ∑ i, ∑ j, f (b i) (b j) * g i j := by
-        refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
-        rw [Fintype.sum_eq_single (b i), Fintype.sum_eq_single (b j)]
-        · simp
-        · intro s hs; simp [Ne.symm hs]
-        · intro r hr; exact sum_eq_zero fun s _ => by simp [Ne.symm hr]
-
-omit [DecidableEq V] [Fintype β] in
-/-- The block counts as a real double sum. -/
-private theorem ll_blockEdges_cast (A : V → V → ℕ) (b : V → β) (r s : β) :
-    (blockEdges b A r s : ℝ) = ∑ i, ∑ j, if b i = r ∧ b j = s then (A i j : ℝ) else 0 := by
-  simp [blockEdges, Nat.cast_sum, Nat.cast_ite]
-
-omit [DecidableEq V] in
-/-- `∑_rs e_rs = ∑_i k_i`. -/
-private theorem ll_sum_blockEdges (A : V → V → ℕ) (b : V → β) :
-    ∑ r, ∑ s, (blockEdges b A r s : ℝ) = ∑ i, (matrixDegree A i : ℝ) := by
-  have h := ll_regroup b (fun i j => (A i j : ℝ)) (fun _ _ => 1)
-  simp only [one_mul] at h
-  simp only [ll_blockEdges_cast, h, matrixDegree, Nat.cast_sum]
-
-omit [DecidableEq V] [Fintype β] in
-/-- `n_r = #{i | b_i = r}`. -/
-private theorem ll_blockSize_eq (b : V → β) (r : β) : blockSize b r = #{i | b i = r} := by
-  rw [blockSize, Nat.card_eq_fintype_card, Fintype.card_subtype]
-
 section Relabel
 
 variable {γ : Type*} [Fintype γ] [DecidableEq γ] {f : β → γ}
@@ -120,12 +79,12 @@ private theorem ll_blockEdges_comp_right (A : V → V → ℕ) (b : V → β) {u
 omit [DecidableEq V] [Fintype β] [Fintype γ] in
 private theorem ll_blockSize_comp (b : V → β) (hf : Function.Injective f) (r : β) :
     blockSize (fun i => f (b i)) (f r) = blockSize b r := by
-  simp [ll_blockSize_eq, hf.eq_iff]
+  simp [count_blockSize_eq_card, hf.eq_iff]
 
 omit [DecidableEq V] [Fintype β] [DecidableEq β] [Fintype γ] in
 private theorem ll_blockSize_comp_of_not_mem (b : V → β) {t : γ} (ht : t ∉ Set.range f) :
     blockSize (fun i => f (b i)) t = 0 := by
-  rw [ll_blockSize_eq, card_eq_zero, filter_eq_empty_iff]
+  rw [count_blockSize_eq_card, card_eq_zero, filter_eq_empty_iff]
   exact fun i _ h => ht ⟨b i, h⟩
 
 omit [DecidableEq β] [DecidableEq γ] in
@@ -212,7 +171,7 @@ theorem equation60 (A : V → V → ℕ) (b : V → β) (L D : ℕ) (hD : ∀ i,
     intro r
     have h := hfib (fun i => b i = r) (fun _ => 1)
     simp only [mul_one] at h
-    rw [coarseSize, h, ll_blockSize_eq]
+    rw [coarseSize, h, count_blockSize_eq_card]
     simp
   have hmom : ∀ r j, degreeMoment (fun k : Fin (D + 1) => (k : ℝ)) (fun a : β × Fin (D + 1) =>
       (#{i | b i = a.1 ∧ matrixDegree A i = a.2} : ℝ)) r j = blockDegreeMoment A b r j := by
@@ -228,8 +187,11 @@ theorem equation60 (A : V → V → ℕ) (b : V → β) (L D : ℕ) (hD : ∀ i,
     have h := hfib (fun i => b i = r) (fun d => (d : ℝ) * log d)
     simp only [← mul_assoc] at h
     exact h
+  -- `∑_rs e_rs = ∑_i k_i`
+  have hE : ∑ r, ∑ s, (blockEdges b A r s : ℝ) = ∑ i, (matrixDegree A i : ℝ) := by
+    exact_mod_cast count_sum_blockEdges b A
   simp only [softSimpleClassicalTrunc, logLikelihood, hcoarse, hmom]
-  rw [hN, ll_sum_blockEdges]
+  rw [hN, hE]
   simp only [rowSum, partitionBlockDegree]
   ring
 

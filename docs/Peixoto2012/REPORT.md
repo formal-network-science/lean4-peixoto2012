@@ -20,8 +20,8 @@ Status of the formalization:
 - The exact counts of Eqs. (2), (8), (23) and (27) are proved from the counts of the root library
   of the collection, `NetworkScience.Count` of lean4-netsci, which were formalized from this
   paper and are stated for its multigraphs, simple graphs and digraphs; bridges identify their
-  block counts and block sizes with this library's ([`blockEdges_simpleAdj_eq`](../../Peixoto2012/SimpleGraphs/Count.lean#L305),
-  [`blockEdges_digraphAdj_eq`](../../Peixoto2012/SimpleGraphs/Count.lean#L315), [`blockEdges_adj_eq`](../../Peixoto2012/Multigraphs/Count.lean#L503), [`blockSize_eq_networkScience`](../../Peixoto2012/SimpleGraphs/Count.lean#L299)).
+  block counts and block sizes with this library's ([`blockEdges_simpleAdj_eq`](../../Peixoto2012/SimpleGraphs/Count.lean#L172),
+  [`blockEdges_digraphAdj_eq`](../../Peixoto2012/SimpleGraphs/Count.lean#L182), [`blockEdges_adj_eq`](../../Peixoto2012/Multigraphs/Count.lean#L311), [`blockSize_eq_networkScience`](../../Peixoto2012/SimpleGraphs/Count.lean#L90)).
 - The results that the paper cites in its derivations are proved in
   [`Peixoto2012/External/`](../../Peixoto2012/External) (Section 2): Bickel and Chen's likelihood modularity, King's count of the
   configurations of a multigraph, Treves and Panzeri's bias of the mutual information, and the
@@ -66,7 +66,7 @@ Status of the formalization:
 | The likelihood modularity: the profile of the Bernoulli blockmodel's log-likelihood | after Eq. (5): Eq. (5) "has been derived by other means … as a log-likelihood" | Bickel, Chen, *PNAS* 106 (2009) | [`External.BickelChen2009.profile`](../../Peixoto2012/External/BickelChen2009/Basic.lean#L90) | the maximum of a Bernoulli log-likelihood, by Gibbs' inequality `ln t ≤ t - 1`, one pair of blocks at a time |
 | The configurations of a multigraph: `∏_i k_i! / (∏_{i<j} w_ij! ∏_i w_ii! 2^{w_ii})` | Sec. V: multigraphs are not equiprobable in the configuration model; Sec. V C: `m!` fewer configurations for `m` parallel edges | King, *Phys. Rev. E* 70 (2004); Newman (2010) | [`External.King2004.card_pairings_makes`](../../Peixoto2012/External/King2004/Basic.lean#L46) | the formalization's own: the count of pairings by class pairs ([`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543)), with the vertex of each half-edge as its class |
 | The upward bias `(X - 1)(Y - 1)/(2N) + O(1/N²)` of the plug-in mutual information | Eq. (64) | Treves, Panzeri, *Neural Comput.* 7 (1995) | [`External.TrevesPanzeri1995.bias`](../../Peixoto2012/External/TrevesPanzeri1995/Basic.lean#L420) | the expansion of the plug-in entropy (Miller 1955, Harris 1975): Taylor's expansion of `t ln t` to third order with a fourth-order remainder, and the central moments of a binomial proportion |
-| Simple graphs with the same degrees are connected by switchings | Sec. VI A: the edge-swap chain is ergodic | Taylor, in *Combinatorial Mathematics VIII* (1981); Eggleton, Holton (1981); Coolen et al. (2009) | [`External.Taylor1981.switching_connected`](../../Peixoto2012/External/Taylor1981/Basic.lean#L325) | the formalization's own exchange argument, by induction on the edges of `G` that are not edges of `H` |
+| Simple graphs with the same degrees are connected by switchings | Sec. VI A: the edge-swap chain is ergodic | Taylor, in *Combinatorial Mathematics VIII* (1981); Eggleton, Holton (1981); Coolen et al. (2009) | [`External.Taylor1981.switching_connected`](../../Peixoto2012/External/Taylor1981/Basic.lean#L315) | the formalization's own exchange argument, by induction on the edges of `G` that are not edges of `H` |
 
 The paper uses each of them through its statement only. King's article, Taylor's chapter and
 Treves and Panzeri's article were not readable here (publishers' paywalls); their statements were
@@ -99,10 +99,10 @@ requires. The comparisons use its theorems ([`Peixoto2012/KarrerNewman.lean`](..
 | Lagrange multipliers for linear constraints | Eqs. (12), (30) | [`lagr_multipliers`](../../Peixoto2012/SimpleGraphs/SoftMaximum.lean#L24), from Mathlib's `Submodule.mem_span_of_iInf_ker_le_ker` |
 | The number `(e - 1)!!` of pairings of `e` half-edges | Eqs. (38), (39), (47) | [`Equiv.Perm.card_isPairing`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L167), [`Equiv.Perm.card_isPairing_classPairCount`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L490), in the root library of the collection ([`NetworkScience.ForMathlib.Combinatorics.Pairing`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean)) |
 | The variance of the binomial distribution, and Chebyshev's inequality | Sec. II, the equivalence of the ensembles | Mathlib's `bernsteinPolynomial.variance`, in [`canonical_equiv`](../../Peixoto2012/Canonical.lean#L37) |
-| Detailed balance of the Metropolis–Hastings rule with a symmetric proposal | Sec. VI A | [`mh_detailed_balance`](../../Peixoto2012/Detection/Sampler.lean#L484), proved directly |
-| An ergodic finite chain converges to its stationary law | Sec. VI A, "after equilibrium is reached" | [`mh_converges`](../../Peixoto2012/Detection/Sampler.lean#L598): the oscillation of each column of the powers of the kernel contracts geometrically |
-| The moments of the Poisson law | Sec. III B, `⟨κ^l⟩ = O(⟨κ⟩^l)` | [`poisson_moment_le`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L682), from Touchard's polynomials bounded by the Bell numbers |
-| The `p`-series | Sec. III B, the moments of a power law | Mathlib's `Real.summable_nat_rpow`, in [`powerlaw_moment_diverges`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L757) |
+| Detailed balance of the Metropolis–Hastings rule with a symmetric proposal | Sec. VI A | [`mh_detailed_balance`](../../Peixoto2012/Detection/Sampler.lean#L455), proved directly |
+| An ergodic finite chain converges to its stationary law | Sec. VI A, "after equilibrium is reached" | [`mh_converges`](../../Peixoto2012/Detection/Sampler.lean#L569): the oscillation of each column of the powers of the kernel contracts geometrically |
+| The moments of the Poisson law | Sec. III B, `⟨κ^l⟩ = O(⟨κ⟩^l)` | [`poisson_moment_le`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L671), from Touchard's polynomials bounded by the Bell numbers |
+| The `p`-series | Sec. III B, the moments of a power law | Mathlib's `Real.summable_nat_rpow`, in [`powerlaw_moment_diverges`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L747) |
 
 ### Does the paper use each cited result correctly?
 
@@ -111,11 +111,11 @@ requires. The comparisons use its theorems ([`Peixoto2012/KarrerNewman.lean`](..
 | Bickel, Chen (2009) | after Eq. (5) | correct: Eq. (5) is the large-block form of the likelihood modularity, whose pairs inside a block number `n_r (n_r - 1)` ([`bickel_chen`](../../Peixoto2012/Canonical.lean#L166)) |
 | King (2004), Newman (2010) | Secs. V, V C | correct ([`king_mfact`](../../Peixoto2012/HardConstraints/Configurations.lean#L179), [`config_multi_not_equi`](../../Peixoto2012/HardConstraints/Configurations.lean#L401)) |
 | Treves, Panzeri (1995) | Eq. (64) | applied loosely: the number of samples is not stated, and the counts `e_rs` of an undirected network are not independent (E14) |
-| Taylor (1981), Eggleton, Holton (1981), Coolen et al. (2009) | Sec. VI A | correct; the paper does not address aperiodicity, which holds ([`mh_ergodic`](../../Peixoto2012/Detection/Sampler.lean#L529)) |
-| Bianconi (2009) | Sec. V B: Eq. (50) "compatible … up to a trivial constant" | correct: the constant is `1/4` ([`bianconi_constant`](../../Peixoto2012/HardConstraints/Heuristic.lean#L294)) |
+| Taylor (1981), Eggleton, Holton (1981), Coolen et al. (2009) | Sec. VI A | correct; the paper does not address aperiodicity, which holds ([`mh_ergodic`](../../Peixoto2012/Detection/Sampler.lean#L500)) |
+| Bianconi (2009) | Sec. V B: Eq. (50) "compatible … up to a trivial constant" | correct: the constant is `1/4` ([`bianconi_constant`](../../Peixoto2012/HardConstraints/Heuristic.lean#L285)) |
 | Bender, Canfield (1978), cited as [40] | Sec. V B, V B 1, V C | mis-cited, and the comparisons for directed graphs and for multigraphs are not supported (E11) |
-| Wormald (1981) | Sec. V C | consistent: Eq. (58) at `B = 1` ([`wormald1981`](../../Peixoto2012/HardConstraints/Heuristic.lean#L378)) has the form of the asymptotic count of multigraphs with given degrees, a self-loop counting two, as Greenhill and McKay (2013) state it; Wormald's article was not read |
-| Bender (1974) | Sec. V C 1 | consistent: Eq. (59) at `B = 1` ([`bc1974`](../../Peixoto2012/HardConstraints/Heuristic.lean#L518)) has the form of the asymptotic count of nonnegative integer matrices with given row and column sums, as Greenhill and McKay (2013) state it; Bender's article was not read |
+| Wormald (1981) | Sec. V C | consistent: Eq. (58) at `B = 1` ([`wormald1981`](../../Peixoto2012/HardConstraints/Heuristic.lean#L369)) has the form of the asymptotic count of multigraphs with given degrees, a self-loop counting two, as Greenhill and McKay (2013) state it; Wormald's article was not read |
+| Bender (1974) | Sec. V C 1 | consistent: Eq. (59) at `B = 1` ([`bc1974`](../../Peixoto2012/HardConstraints/Heuristic.lean#L509)) has the form of the asymptotic count of nonnegative integer matrices with given row and column sums, as Greenhill and McKay (2013) state it; Bender's article was not read |
 | Janson (2009) | Sec. V B, the range `max k = o(√N)` of the formula of Bender and Canfield | correct (its Corollary 1.4); a claim about the literature, not formalized (Section 9) |
 
 The other citations give context: the history of blockmodels and community detection (Holland et
@@ -129,7 +129,7 @@ Thurner, Fronczak et al., Jeong et al., Foster et al.), the counting of graphs w
 Leinhardt, Wasserman and Pattison, Zhao et al.), information theory (Cover and Thomas), Markov chain
 Monte Carlo (Metropolis et al., Hastings), and benchmarks (Lancichinetti et al., Radicchi et al.).
 Karrer and Newman's rewriting of the objectives as Kullback–Leibler divergences, which the paper
-recalls after Eqs. (7) and (18), is proved directly ([`kl_ndc`](../../Peixoto2012/SimpleGraphs/Standard.lean#L515), [`kl_dc`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L613)).
+recalls after Eqs. (7) and (18), is proved directly ([`kl_ndc`](../../Peixoto2012/SimpleGraphs/Standard.lean#L509), [`kl_dc`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L613)).
 
 ## 3. Errors and gaps in the paper
 
@@ -144,8 +144,8 @@ while no loopless directed graph has an edge inside a block of one vertex. The l
 from each vertex to each vertex and self-loops allowed. Eq. (9) is unaffected to leading order: its
 error for loopless graphs is at most `∑_r e_rr (1 + ln n_r) / (n_r - 1)` more.
 
-[`equation8`](../../Peixoto2012/SimpleGraphs/Count.lean#L339) states the printed count for directed graphs with self-loops, [`equation8_loopless`](../../Peixoto2012/SimpleGraphs/Count.lean#L350)
-the count without them, and [`equation9`](../../Peixoto2012/SimpleGraphs/Standard.lean#L605), [`equation9_loopless`](../../Peixoto2012/SimpleGraphs/Standard.lean#L626) the entropies of both, as the
+[`equation8`](../../Peixoto2012/SimpleGraphs/Count.lean#L206) states the printed count for directed graphs with self-loops, [`equation8_loopless`](../../Peixoto2012/SimpleGraphs/Count.lean#L217)
+the count without them, and [`equation9`](../../Peixoto2012/SimpleGraphs/Standard.lean#L599), [`equation9_loopless`](../../Peixoto2012/SimpleGraphs/Standard.lean#L620) the entropies of both, as the
 maintainer decided.
 
 ### E2. Eq. (22) in the published article: the places inside a block
@@ -156,7 +156,7 @@ on one of the unordered pairs `{i, j}` of its vertices, `i = j` included: there 
 `n_r = 1` and one self-loop (`e_rr = 2`) there is one multigraph; the printed formula has
 `((1/2, 1))`. arXiv v5 (TeX 567) prints `Ω_rr = ((((n_r, 2)), e_rr/2))`, the exact count, without
 a note of the change. Eq. (24) uses `n_r²` on the diagonal as an approximation, which holds with
-either form; [`equation22_diag`](../../Peixoto2012/Multigraphs/Count.lean#L332) and [`equation23`](../../Peixoto2012/Multigraphs/Count.lean#L511) state the corrected count, and [`equation24`](../../Peixoto2012/Multigraphs/Standard.lean#L210)'s
+either form; [`equation22_diag`](../../Peixoto2012/Multigraphs/Count.lean#L303) and [`equation23`](../../Peixoto2012/Multigraphs/Count.lean#L406) state the corrected count, and [`equation24`](../../Peixoto2012/Multigraphs/Standard.lean#L210)'s
 error bound includes the difference (its term `∑_r e_rr/(2 n_r)`).
 
 ### E3. Eq. (25): the factor `1/2` of the last sum
@@ -181,8 +181,8 @@ that the two entropies differ by `O(∑_rs e_rs²/(n_r n_s))`, the order of the 
 drops, which is small against the entropy itself: Eq. (26) is the same expression as Eq. (7), as the
 paper says. The probability vanishes when `∑_rs e_rs²/(n_r n_s) → 0`.
 
-[`multi_simple_same`](../../Peixoto2012/Multigraphs/Count.lean#L591) proves that the fraction of multigraphs that repeat no edge is at least
-`1 - ∑_rs e_rs²/(n_r n_s)`, and [`multi_simple_same_entropy`](../../Peixoto2012/Multigraphs/Count.lean#L636) that their entropies differ by at most
+[`multi_simple_same`](../../Peixoto2012/Multigraphs/Count.lean#L478) proves that the fraction of multigraphs that repeat no edge is at least
+`1 - ∑_rs e_rs²/(n_r n_s)`, and [`multi_simple_same_entropy`](../../Peixoto2012/Multigraphs/Count.lean#L523) that their entropies differ by at most
 `∑_rs e_rs²/(n_r n_s)` (Section 7).
 
 ### E5. After Eq. (41): the hard and soft ensembles "become equivalent"
@@ -200,7 +200,7 @@ same claim for `⟨k²⟩_r ≫ ⟨k⟩_r`. Garlaschelli, den Hollander, Roccave
 (2017), arXiv:1603.08759, expect, without a proof, the relative entropy per vertex of the two
 ensembles to stay positive, and finite for large degrees, which they write "would contradict the
 claim made in the same reference that, if all degrees become large (but still in the sparse
-regime), the two ensembles become equivalent". [`diff_vanishes`](../../Peixoto2012/HardConstraints/Configurations.lean#L768) proves the
+regime), the two ensembles become equivalent". [`diff_vanishes`](../../Peixoto2012/HardConstraints/Configurations.lean#L753) proves the
 exact difference, with `0 ≤ ∑_i (ln k_i! - (k_i ln k_i - k_i)) ≤ ∑_i (1 + ln (1 + k_i))`.
 
 ### E6. Eq. (43) in the published article: `e_r e_s` for `e_r⁺ e_s⁻`
@@ -209,7 +209,7 @@ Published Eq. (43): `S_cd = -E - ∑ N_{k⁺} ln k⁺! - ∑ N_{k⁻} ln k⁻! -
 In a directed graph the half-edges of block `r` are its `e_r⁺ = ∑_s e_rs` out-half-edges and its
 `e_r⁻ = ∑_s e_sr` in-half-edges, and Stirling's approximation of the count of Sec. V A 1 gives
 `ln (e_rs/(e_r⁺ e_s⁻))`; `e_r` is not defined for directed graphs. arXiv v4 (TeX 823) prints
-`e_r⁺ e_s⁻`, without a note of the change. [`equation43`](../../Peixoto2012/HardConstraints/Configurations.lean#L888) states the corrected form, with explicit
+`e_r⁺ e_s⁻`, without a note of the change. [`equation43`](../../Peixoto2012/HardConstraints/Configurations.lean#L873) states the corrected form, with explicit
 error bounds.
 
 ### E7. Sec. V B: the law (36) inside a block
@@ -226,8 +226,8 @@ with `e_rr` for `e_rs`: the two laws differ in `ln [P(0) + P(1)]` at relative or
 the law of a pairing has the same leading term `-(2/e_rr²) C(a, 2) C(b, 2)`, and Eqs. (50), (58)
 stand.
 
-[`equation48_diag`](../../Peixoto2012/HardConstraints/Expansions.lean#L945) and [`equation56_diag`](../../Peixoto2012/HardConstraints/Expansions.lean#L1198) prove the expansions inside a block for the law of a pairing
-([`withinPairProb`](../../Peixoto2012/HardConstraints/Probabilities.lean#L555)), from its factorial moments and the Bonferroni inequalities (Section 7).
+[`equation48_diag`](../../Peixoto2012/HardConstraints/Expansions.lean#L918) and [`equation56_diag`](../../Peixoto2012/HardConstraints/Expansions.lean#L1162) prove the expansions inside a block for the law of a pairing
+([`withinPairProb`](../../Peixoto2012/HardConstraints/Probabilities.lean#L514)), from its factorial moments and the Bonferroni inequalities (Section 7).
 
 ### E8. Sec. V B and V C: the form of Stirling's approximation
 
@@ -248,7 +248,7 @@ The formalization computes each expansion on the exact product of factors, `1 + 
 TeX line 856: `ln P^r_nl(i) ≈ -(1/e_rs) C(k'_i, 2) + O(1/e_rr²)`. The self-loops of `i` are inside
 block `r`, and the exact `P_nl` of Eq. (47) gives `-(1/e_rr) C(k'_i, 2)`: the ratio of the two is
 `1.0015` at `e_rr = 1000`, `k = 2`, and `1.0005` at `e_rr = 10⁴`, `k = 5`. The derivation of
-Eq. (50) uses `e_rr`. The error is a misprint. [`equation49`](../../Peixoto2012/HardConstraints/Expansions.lean#L1009) states the corrected expansion.
+Eq. (50) uses `e_rr`. The error is a misprint. [`equation49`](../../Peixoto2012/HardConstraints/Expansions.lean#L982) states the corrected expansion.
 
 ### E10. Eqs. (50), (53), (58): the pairs `i = j`
 
@@ -256,8 +256,8 @@ TeX lines 834–836 and 868–872: Eq. (45) takes the product over the pairs `i 
 Eq. (50) writes its sum over the vertices of the block as `(1/4) n_r² (⟨k²⟩_r - ⟨k⟩_r)²` times its
 factor, which includes the pairs `i = j`. The two differ by
 `∑_r (e_rr²/(4 e_r⁴)) ∑_{i ∈ r} (k_i (k_i - 1))²`, a relative correction `O(1/n_r)` for bounded
-degrees. The same holds for Eqs. (53) and (58). [`equation50`](../../Peixoto2012/HardConstraints/Heuristic.lean#L236), [`equation53`](../../Peixoto2012/HardConstraints/Heuristic.lean#L423) and [`equation58`](../../Peixoto2012/HardConstraints/Heuristic.lean#L340)
-state the heuristic value as the printed formula plus this term; [`equation59`](../../Peixoto2012/HardConstraints/Heuristic.lean#L481) is exact, since
+degrees. The same holds for Eqs. (53) and (58). [`equation50`](../../Peixoto2012/HardConstraints/Heuristic.lean#L227), [`equation53`](../../Peixoto2012/HardConstraints/Heuristic.lean#L414) and [`equation58`](../../Peixoto2012/HardConstraints/Heuristic.lean#L331)
+state the heuristic value as the printed formula plus this term; [`equation59`](../../Peixoto2012/HardConstraints/Heuristic.lean#L472) is exact, since
 self-loops of directed multigraphs are parallel edges like the others.
 
 ### E11. Reference [40] and the comparisons at `B = 1`
@@ -270,10 +270,10 @@ sequences", *J. Combin. Theory Ser. A* 24, 296–307 (1978), <https://doi.org/10
 
 - For simple graphs (TeX 876–880) the comparison is right: at `B = 1`, Eq. (50) is the logarithm
   of `(2E - 1)!!/∏_i k_i! · exp(-λ - λ²)`, `λ = ∑_i C(k_i, 2)/2E`, Bender and Canfield's formula
-  with Stirling's form of `ln (2E - 1)!!` ([`bc1978`](../../Peixoto2012/HardConstraints/Heuristic.lean#L278)).
+  with Stirling's form of `ln (2E - 1)!!` ([`bc1978`](../../Peixoto2012/HardConstraints/Heuristic.lean#L269)).
 - For directed simple graphs (TeX 922–926) the paper says Eq. (53) "recovers" [40]. Bender and
   Canfield count symmetric matrices, that is undirected graphs; the formula of Eq. (53) at
-  `B = 1` ([`bc1978_directed`](../../Peixoto2012/HardConstraints/Heuristic.lean#L500)) is that of zero-diagonal 0-1 matrices with given row and column
+  `B = 1` ([`bc1978_directed`](../../Peixoto2012/HardConstraints/Heuristic.lean#L491)) is that of zero-diagonal 0-1 matrices with given row and column
   sums, which [40] does not contain.
 - For multigraphs (TeX 976–979) the paper says that Eq. (58) "corresponds to the expression derived
   in [40], which does not include the last term, since in that work parallel self-edges are
@@ -282,7 +282,7 @@ sequences", *J. Combin. Theory Ser. A* 24, 296–307 (1978), <https://doi.org/10
   matrices, with the symmetric matrices of zero diagonal, that is multigraphs without self-loops
   (McKay and McLeod, arXiv:1108.4496); for those the configuration model gives
   `exp(-λ + λ²)` times `(2E - 1)!!/∏_i k_i!`, not the `exp(λ²)` of Eq. (58) without its last term.
-  [`wormald1981`](../../Peixoto2012/HardConstraints/Heuristic.lean#L378) proves the comparison with Wormald (1981), which the paper also makes.
+  [`wormald1981`](../../Peixoto2012/HardConstraints/Heuristic.lean#L369) proves the comparison with Wormald (1981), which the paper also makes.
 
 ### E12. Eq. (60) is `-2 S`, not `-S`
 
@@ -292,7 +292,7 @@ degrees equal to the degrees, the right-hand side of Eq. (16) is
 `S_16 = E - ∑_i k_i ln k_i - (1/2) ∑_rs e_rs ln (e_rs/(e_r e_s)) - (1/2) ∑_rs n_r n_s ∑_l …`, so
 Eq. (60) is `-2 S_16 + 2E - 2 ∑_i k_i ln k_i`: twice `-S`, up to a term of the degrees. The factor
 `2` is a factor, not one of the dropped terms. Nothing changes: the paper only maximizes Eq. (60)
-over partitions of one network. [`equation60`](../../Peixoto2012/Detection/LogLikelihood.lean#L188) states the identity with `-2 S_16`.
+over partitions of one network. [`equation60`](../../Peixoto2012/Detection/LogLikelihood.lean#L147) states the identity with `-2 S_16`.
 
 ### E13. Sec. VI A: the target of the sampler
 
@@ -303,13 +303,13 @@ the graphs with a given degree sequence such a target varies little (its largest
 the factor `max e/min e`), so the sampled networks would carry almost no block structure, contrary to
 the figures. A probability of the canonical blockmodel is a product, `∏_{i<j} w^{A_ij}(1 - w)^{1 - A_ij}`
 or `∏_{edges} e_{b_i b_j}`. The text also writes "If `ΔP` is positive" for `Δp`. The acceptance
-rule itself is right. [`mh_detailed_balance`](../../Peixoto2012/Detection/Sampler.lean#L484), [`mh_ergodic`](../../Peixoto2012/Detection/Sampler.lean#L529) and [`mh_converges`](../../Peixoto2012/Detection/Sampler.lean#L598) hold for every
+rule itself is right. [`mh_detailed_balance`](../../Peixoto2012/Detection/Sampler.lean#L455), [`mh_ergodic`](../../Peixoto2012/Detection/Sampler.lean#L500) and [`mh_converges`](../../Peixoto2012/Detection/Sampler.lean#L569) hold for every
 positive target `p`.
 
 ### E14. Eq. (64): the bias of the log-likelihood
 
 TeX lines 1205–1216: the first term of Eq. (60) is `2E` times the plug-in mutual information of
-the block pairs at the ends of an edge ([`first_term_mi`](../../Peixoto2012/Detection/LogLikelihood.lean#L432)), and Treves and Panzeri's bias
+the block pairs at the ends of an edge ([`first_term_mi`](../../Peixoto2012/Detection/LogLikelihood.lean#L394)), and Treves and Panzeri's bias
 `(X - 1)(Y - 1)/(2 N_s)`, "assuming that the fluctuations of the counts in each bin … are
 independent", gives `L* ≈ L - (B - 1)²`. The number of samples `N_s` is not stated: `(B - 1)²`
 corresponds to `N_s = E`, the bias of the first term being `E (B - 1)²/N_s`.
@@ -341,12 +341,12 @@ undirected bias is checked numerically, not in Lean.
   (Sec. V C), at least `1` ([`equation35_multigraph`](../../Peixoto2012/HardConstraints/Configurations.lean#L476)).
 - TeX 812–818: the directed count uses `∏_r Ω_r` with `Ω_r = e_r!/∏_s e_rs!`, defined for
   undirected half-edges; directed graphs need the factors of the out-half-edges and of the
-  in-half-edges, `e_r⁺!/∏_s e_rs!` and `e_s⁻!/∏_r e_rs!`. Eq. (43) has both ([`equation42`](../../Peixoto2012/HardConstraints/Configurations.lean#L825)).
+  in-half-edges, `e_r⁺!/∏_s e_rs!` and `e_s⁻!/∏_r e_rs!`. Eq. (43) has both ([`equation42`](../../Peixoto2012/HardConstraints/Configurations.lean#L810)).
 - TeX 864–865 and 959–960: "`⟨k'_i²⟩ = k_i (k_i - 1) e_rs²/e_r²`" is the factorial moment
   `⟨k'_i (k'_i - 1)⟩`; for a binomial `k'`, `⟨k'²⟩ = k (k - 1) p² + k p`. The computation needs
-  `⟨C(k', 2)⟩`, so the result is unaffected ([`binomial_k`](../../Peixoto2012/HardConstraints/Probabilities.lean#L614)).
+  `⟨C(k', 2)⟩`, so the result is unaffected ([`binomial_k`](../../Peixoto2012/HardConstraints/Probabilities.lean#L549)).
 - TeX 895–896: "`⟨k²⟩_r = ⟨k⟩_r`, which is only possible for the uniform degree sequence
-  `k_i = 1`": also for degrees in `{0, 1}` ([`sanity`](../../Peixoto2012/HardConstraints/Heuristic.lean#L302)).
+  `k_i = 1`": also for degrees in `{0, 1}` ([`sanity`](../../Peixoto2012/HardConstraints/Heuristic.lean#L293)).
 - TeX 987, Eq. (59): the directed multigraph entropy is written `S_ghu`, the symbol of the directed
   simple graphs' Eq. (53), for `S_mhu`.
 - TeX 1364–1365 and 1476: `e_{(r,k),(s,k)}` and `e_{(r,k),(r,k)}` for `e_{(r,k),(s,k')}`.
@@ -356,7 +356,7 @@ undirected bias is checked numerically, not in Lean.
   partitions; the log-likelihood against `B` is Fig. 7.
 - TeX 1469: with blocks of vertices of one degree, "Eq. (16) becomes no longer an approximation,
   since Eq. (17) will also hold exactly". What holds exactly is the classical limit (15), and with
-  it (16) equals (10); Eq. (17) is a condition `≪` ([`degree_blocks_exact`](../../Peixoto2012/Detection/LogLikelihood.lean#L276)).
+  it (16) equals (10); Eq. (17) is a condition `≪` ([`degree_blocks_exact`](../../Peixoto2012/Detection/LogLikelihood.lean#L238)).
 
 ## 4. Missing hypotheses
 
@@ -371,8 +371,8 @@ below are more general than the paper's.
 
 | Result | Hypothesis that is not needed | Lean |
 | --- | --- | --- |
-| [`bc1978_directed`](../../Peixoto2012/HardConstraints/Heuristic.lean#L500), [`bc1974`](../../Peixoto2012/HardConstraints/Heuristic.lean#L518) (Eqs. (53), (59) at `B = 1`) | `k_i ≪ N` | dropped: the formulas agree as identities; the condition concerns the validity of the asymptotic counts, which is not formalized |
-| [`equation46`](../../Peixoto2012/HardConstraints/Probabilities.lean#L533) (Eq. (46)) | `e` even | dropped: the product equals Eq. (47)'s expression whenever `2k ≤ e` |
+| [`bc1978_directed`](../../Peixoto2012/HardConstraints/Heuristic.lean#L491), [`bc1974`](../../Peixoto2012/HardConstraints/Heuristic.lean#L509) (Eqs. (53), (59) at `B = 1`) | `k_i ≪ N` | dropped: the formulas agree as identities; the condition concerns the validity of the asymptotic counts, which is not formalized |
+| [`equation46`](../../Peixoto2012/HardConstraints/Probabilities.lean#L492) (Eq. (46)) | `e` even | dropped: the product equals Eq. (47)'s expression whenever `2k ≤ e` |
 | [`bickel_chen`](../../Peixoto2012/Canonical.lean#L166) (Eq. (5) as a log-likelihood) | the symmetry of the probabilities `w_rs` | dropped |
 
 ## 6. How the formalization reads the paper
@@ -383,7 +383,7 @@ below are more general than the paper's.
   an undirected network `A_ii` is twice the number of self-loops, so `e_rr` is twice the number of
   edges inside `r`, the paper's convention; for a directed one `e_rr` counts them once. The block
   counts of an undirected network are symmetric with even diagonal ([`IsUndirectedBlockMatrix`](../../palomar/Peixoto2012/Challenge.lean#L111)), and
-  add up to `2E` ([`sum_blockEdges_simpleAdj`](../../Peixoto2012/SimpleGraphs/Count.lean#L363), [`sum_blockEdges_multigraph`](../../Peixoto2012/Multigraphs/Count.lean#L663)).
+  add up to `2E` ([`sum_blockEdges_simpleAdj`](../../Peixoto2012/SimpleGraphs/Count.lean#L230), [`sum_blockEdges_multigraph`](../../Peixoto2012/Multigraphs/Count.lean#L551)).
 - **The counts.** `Ω` is the number of networks on `V` of the kind considered with block counts
   `e` ([`simpleCount`](../../palomar/Peixoto2012/Challenge.lean#L86), [`digraphCount`](../../palomar/Peixoto2012/Challenge.lean#L91), [`looplessDigraphCount`](../../palomar/Peixoto2012/Challenge.lean#L96), [`multigraphCount`](../../palomar/Peixoto2012/Challenge.lean#L102),
   [`directedMultigraphCount`](../../palomar/Peixoto2012/Challenge.lean#L106)); Eqs. (1), (2), (8), (22), (23), (27) are exact identities for them.
@@ -400,8 +400,8 @@ below are more general than the paper's.
   (an expected degree may be absent from a block), expected degrees `κ > 0`, and a symmetric
   nonnegative block matrix with `∑_κ κ n_(r,κ) = e_r` ([`SoftParams`](../../palomar/Peixoto2012/Challenge.lean#L178)). The entropy (10) is a
   function of a real matrix ([`softSimpleEntropy`](../../palomar/Peixoto2012/Challenge.lean#L148)), equal to Eq. (5) on the refined blocks at
-  natural counts ([`equation10`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L41), [`softSimpleEntropy_cast`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L54)). These assumptions have instances ([`softParams_example`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L1045),
-  [`softParamsDirected_example`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L1057)).
+  natural counts ([`equation10`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L41), [`softSimpleEntropy_cast`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L54)). These assumptions have instances ([`softParams_example`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L1035),
+  [`softParamsDirected_example`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L1047)).
 - **The maxima (12), (30).** "Maximizing … subject to the constraints" is read at a maximizer whose
   entries lie strictly between `0` and `n_a n_c` (for (30), are positive), where the Lagrange
   conditions apply; the multipliers `λ_rs` are symmetric. The hypotheses of
@@ -420,42 +420,42 @@ below are more general than the paper's.
   multigraph is simple divided by `∏_i k_i!` ([`equation35_simple`](../../Peixoto2012/HardConstraints/Configurations.lean#L379)), and that of multigraphs is
   `Ω^c` times the mean of `∏_{i<j} A_ij! ∏_i A_ii!!` ([`equation35_multigraph`](../../Peixoto2012/HardConstraints/Configurations.lean#L476)).
 - **The heuristic of Sec. V.** By the maintainer's decision, the heuristic is defined
-  ([`hardSimpleHeuristic`](../../Peixoto2012/HardConstraints/Heuristic.lean#L215), [`hardMultigraphHeuristic`](../../Peixoto2012/HardConstraints/Heuristic.lean#L319), [`hardDirectedHeuristic`](../../Peixoto2012/HardConstraints/Heuristic.lean#L401),
-  [`hardDirectedMultigraphHeuristic`](../../Peixoto2012/HardConstraints/Heuristic.lean#L464)) as the paper computes it: Eq. (40) or (43), plus the leading
+  ([`hardSimpleHeuristic`](../../Peixoto2012/HardConstraints/Heuristic.lean#L206), [`hardMultigraphHeuristic`](../../Peixoto2012/HardConstraints/Heuristic.lean#L310), [`hardDirectedHeuristic`](../../Peixoto2012/HardConstraints/Heuristic.lean#L392),
+  [`hardDirectedMultigraphHeuristic`](../../Peixoto2012/HardConstraints/Heuristic.lean#L455)) as the paper computes it: Eq. (40) or (43), plus the leading
   terms of (48)–(49) (or (52), (56), (57)) for each vertex pair and each vertex, averaged over a
   binomial `k'_i` with `k_i` trials and probability `e_rs/e_r`. Eqs. (50), (53), (58), (59) are
   proved to be its value (with E10). The expansions (48), (49), (52), (56), (57) are proved for fixed
   degrees as the number of half-edges grows, with `=O[atTop]`.
 - **The comparisons at `B = 1`.** "Becomes identical to the known expression" is read as: the
   formula at one block equals the logarithm of the source's asymptotic formula, with Stirling's
-  form of the factorial in it ([`bc1978`](../../Peixoto2012/HardConstraints/Heuristic.lean#L278), [`wormald1981`](../../Peixoto2012/HardConstraints/Heuristic.lean#L378), [`bc1978_directed`](../../Peixoto2012/HardConstraints/Heuristic.lean#L500), [`bc1974`](../../Peixoto2012/HardConstraints/Heuristic.lean#L518)). The sources'
+  form of the factorial in it ([`bc1978`](../../Peixoto2012/HardConstraints/Heuristic.lean#L269), [`wormald1981`](../../Peixoto2012/HardConstraints/Heuristic.lean#L369), [`bc1978_directed`](../../Peixoto2012/HardConstraints/Heuristic.lean#L491), [`bc1974`](../../Peixoto2012/HardConstraints/Heuristic.lean#L509)). The sources'
   formulas are taken as later works state them (Janson 2009 for simple graphs; Greenhill and McKay
   2013 for multigraphs and integer matrices); that they count the graphs asymptotically is not
   formalized.
-- **The log-likelihood (60).** `logLikelihood A b L` is Eq. (60) for any matrix `A`; [`equation60`](../../Peixoto2012/Detection/LogLikelihood.lean#L188)
+- **The log-likelihood (60).** `logLikelihood A b L` is Eq. (60) for any matrix `A`; [`equation60`](../../Peixoto2012/Detection/LogLikelihood.lean#L147)
   derives it from Eq. (16) with refined blocks `(r, k)` of the degrees. Its first term is `2E` times
-  a mutual information ([`first_term_mi`](../../Peixoto2012/Detection/LogLikelihood.lean#L432)).
+  a mutual information ([`first_term_mi`](../../Peixoto2012/Detection/LogLikelihood.lean#L394)).
 - **The bias (64).** The block pairs at the ends of the edges are `N_s = E` independent samples of
   a distribution that charges every pair (E14); the plug-in mutual information is that of their
   empirical distribution, and the bias its mean minus the true one.
-- **The sampler.** The states are the simple graphs with the given degrees ([`DegreeClass`](../../Peixoto2012/Detection/Sampler.lean#L32)); a
+- **The sampler.** The states are the simple graphs with the given degrees ([`DegreeClass`](../../Peixoto2012/Detection/Sampler.lean#L33)); a
   proposal is an ordered pair of distinct edges with orientations, and a swap that would create a
-  self-loop or a parallel edge is rejected ([`swapProposal`](../../Peixoto2012/Detection/Sampler.lean#L52)); the move is accepted with probability
-  `min(1, p(G')/p(G))` for a positive target `p` ([`mhKernel`](../../Peixoto2012/Detection/Sampler.lean#L60)). "Ergodic" is read as: some power of
-  the kernel has every entry positive ([`mh_ergodic`](../../Peixoto2012/Detection/Sampler.lean#L529)); "after equilibrium is reached" as the
-  convergence of the `n`-step transition probabilities to `p/∑ p` ([`mh_converges`](../../Peixoto2012/Detection/Sampler.lean#L598)).
+  self-loop or a parallel edge is rejected ([`swapProposal`](../../Peixoto2012/Detection/Sampler.lean#L53)); the move is accepted with probability
+  `min(1, p(G')/p(G))` for a positive target `p` ([`mhKernel`](../../Peixoto2012/Detection/Sampler.lean#L61)). "Ergodic" is read as: some power of
+  the kernel has every entry positive ([`mh_ergodic`](../../Peixoto2012/Detection/Sampler.lean#L500)); "after equilibrium is reached" as the
+  convergence of the `n`-step transition probabilities to `p/∑ p` ([`mh_converges`](../../Peixoto2012/Detection/Sampler.lean#L569)).
 - **The cost of the greedy update.** The paper specifies no algorithm. The update is written in a
   step-counting monad ([`Costed`](../../Peixoto2012/Detection/Greedy.lean#L32)): one step for each arithmetic operation on the stored statistics
   `e_rs`, `e_r`, `n_r` and `∑_{i ∈ r} k_i^j` for `j ≤ L + 1`, read from the adjacency list of the
-  moved vertex; [`greedyMove_cost`](../../Peixoto2012/Detection/Greedy.lean#L749) bounds the steps by `C · B (B (L + 1) + k_i)` with an absolute
-  `C`, and [`greedyMove_spec`](../../Peixoto2012/Detection/Greedy.lean#L739) proves that the move maximizes Eq. (60) and that the statistics that
+  moved vertex; [`greedyMove_cost`](../../Peixoto2012/Detection/Greedy.lean#L729) bounds the steps by `C · B (B (L + 1) + k_i)` with an absolute
+  `C`, and [`greedyMove_spec`](../../Peixoto2012/Detection/Greedy.lean#L719) proves that the move maximizes Eq. (60) and that the statistics that
   Eq. (60) reads are updated.
 - **Small claims.** "The fluctuations around the mean can be neglected" is Chebyshev's bound
   `(1 - w)/(δ² M w)` on the relative deviation of a binomial count ([`canonical_equiv`](../../Peixoto2012/Canonical.lean#L37)); "`⟨κ^l⟩ =
   O(⟨κ⟩^l)`" for Poisson expected degrees is the bound `C μ^l` for means `μ ≥ 1`
-  ([`poisson_moment_le`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L682)); "inconsistent with the simple graph ensemble" is `κ ≤ N` under the
+  ([`poisson_moment_le`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L671)); "inconsistent with the simple graph ensemble" is `κ ≤ N` under the
   constraints ([`kappa_le_size`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L164)); "the maximum of `L` increases monotonically with `B`" is "does not
-  decrease" ([`L_monotone_B`](../../Peixoto2012/Detection/LogLikelihood.lean#L248)).
+  decrease" ([`L_monotone_B`](../../Peixoto2012/Detection/LogLikelihood.lean#L210)).
 - **Conventions of arithmetic.** `Real.log 0 = 0` and division by zero is zero, so `0 ln 0 = 0`;
   `Real.binEntropy` is `H` in nats; subtraction in `ℕ` stops at `0`, so `(0 - 1)!! = 1` for an empty
   block, the paper's convention.
@@ -476,10 +476,10 @@ Corrected statements:
 
 | Result | The paper's argument | The formalization's | Why it is necessary | E-item |
 | --- | --- | --- | --- | --- |
-| Eqs. (48), (49), (56), (57) ([`equation48`](../../Peixoto2012/HardConstraints/Expansions.lean#L436), [`equation49`](../../Peixoto2012/HardConstraints/Expansions.lean#L1009), [`equation56`](../../Peixoto2012/HardConstraints/Expansions.lean#L1176), [`equation57`](../../Peixoto2012/HardConstraints/Expansions.lean#L1216)) | Stirling's approximation, printed as `ln x! ≈ (x - 1/2) ln x - x`, then an expansion in powers of `1/e` | the factorial ratios written as exact products of factors `1 + c/n + O(1/n²)` for fixed degrees, then the same expansion | the printed form is wrong, and a truncation of Stirling's series "up to logarithmic terms" does not control the stated errors | E8 |
-| Eqs. (48), (56) inside a block ([`equation48_diag`](../../Peixoto2012/HardConstraints/Expansions.lean#L945), [`equation56_diag`](../../Peixoto2012/HardConstraints/Expansions.lean#L1198)) | the hypergeometric law (36) with `e_rr` | the law of the number of pairs in a uniform pairing ([`withinPairProb`](../../Peixoto2012/HardConstraints/Probabilities.lean#L555)), through its factorial moments and the Bonferroni inequalities | the law (36) is not the law of the number of edges between two vertices of one block | E7 |
-| Eq. (19) ([`equation19`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L779)) | `H` is "only defined for arguments in the range `0 ≤ x ≤ 1`" | the series `∑_l x^{l+1}/(l (l+1))` converges exactly when `x ≤ 1` | `Real.binEntropy` is defined on all of `ℝ`, so the paper's argument has no meaning in the formalization's representation | none |
-| After Eq. (26) ([`multi_simple_same_entropy`](../../Peixoto2012/Multigraphs/Count.lean#L636)) | the entropies agree "since the probability of observing multiple edges vanishes" | the count of multigraphs that repeat no edge, compared with all of them, within `∑_rs e_rs²/(n_r n_s)` | the probability does not vanish at a fixed mean degree | E4 |
+| Eqs. (48), (49), (56), (57) ([`equation48`](../../Peixoto2012/HardConstraints/Expansions.lean#L418), [`equation49`](../../Peixoto2012/HardConstraints/Expansions.lean#L982), [`equation56`](../../Peixoto2012/HardConstraints/Expansions.lean#L1140), [`equation57`](../../Peixoto2012/HardConstraints/Expansions.lean#L1180)) | Stirling's approximation, printed as `ln x! ≈ (x - 1/2) ln x - x`, then an expansion in powers of `1/e` | the factorial ratios written as exact products of factors `1 + c/n + O(1/n²)` for fixed degrees, then the same expansion | the printed form is wrong, and a truncation of Stirling's series "up to logarithmic terms" does not control the stated errors | E8 |
+| Eqs. (48), (56) inside a block ([`equation48_diag`](../../Peixoto2012/HardConstraints/Expansions.lean#L918), [`equation56_diag`](../../Peixoto2012/HardConstraints/Expansions.lean#L1162)) | the hypergeometric law (36) with `e_rr` | the law of the number of pairs in a uniform pairing ([`withinPairProb`](../../Peixoto2012/HardConstraints/Probabilities.lean#L514)), through its factorial moments and the Bonferroni inequalities | the law (36) is not the law of the number of edges between two vertices of one block | E7 |
+| Eq. (19) ([`equation19`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L769)) | `H` is "only defined for arguments in the range `0 ≤ x ≤ 1`" | the series `∑_l x^{l+1}/(l (l+1))` converges exactly when `x ≤ 1` | `Real.binEntropy` is defined on all of `ℝ`, so the paper's argument has no meaning in the formalization's representation | none |
+| After Eq. (26) ([`multi_simple_same_entropy`](../../Peixoto2012/Multigraphs/Count.lean#L523)) | the entropies agree "since the probability of observing multiple edges vanishes" | the count of multigraphs that repeat no edge, compared with all of them, within `∑_rs e_rs²/(n_r n_s)` | the probability does not vanish at a fixed mean degree | E4 |
 
 These departures are also recorded in the docstrings, in [`formalization.yaml`](../../palomar/Peixoto2012/formalization.yaml) and, where they
 change a route, in [`route_differences.tsv`](route_differences.tsv). Every other proof follows the paper's derivation.
@@ -496,7 +496,7 @@ prior work that its proof uses. Every row depends only on [`propext`](https://le
 | Eq. (35), both forms | [`equation35_simple`](../../Peixoto2012/HardConstraints/Configurations.lean#L379), [`equation35_multigraph`](../../Peixoto2012/HardConstraints/Configurations.lean#L476) | [`External.King2004.card_pairings_makes`](../../Peixoto2012/External/King2004/Basic.lean#L46) |
 | Each simple graph comes from `∏_i k_i!` configurations; rejection samples uniformly | [`config_simple_fiber`](../../Peixoto2012/HardConstraints/Configurations.lean#L255), [`rejection_uniform`](../../Peixoto2012/HardConstraints/Configurations.lean#L274) | [`External.King2004.card_pairings_makes`](../../Peixoto2012/External/King2004/Basic.lean#L46) |
 | `m!` fewer configurations for `m` parallel edges | [`king_mfact`](../../Peixoto2012/HardConstraints/Configurations.lean#L179) | [`External.King2004.card_pairings_makes`](../../Peixoto2012/External/King2004/Basic.lean#L46) |
-| The sampler is ergodic and converges | [`mh_ergodic`](../../Peixoto2012/Detection/Sampler.lean#L529), [`mh_converges`](../../Peixoto2012/Detection/Sampler.lean#L598) | [`External.Taylor1981.switching_connected`](../../Peixoto2012/External/Taylor1981/Basic.lean#L325) |
+| The sampler is ergodic and converges | [`mh_ergodic`](../../Peixoto2012/Detection/Sampler.lean#L500), [`mh_converges`](../../Peixoto2012/Detection/Sampler.lean#L569) | [`External.Taylor1981.switching_connected`](../../Peixoto2012/External/Taylor1981/Basic.lean#L315) |
 | Eq. (64) | [`equation64`](../../Peixoto2012/Detection/Bias.lean#L32) | [`External.TrevesPanzeri1995.bias`](../../Peixoto2012/External/TrevesPanzeri1995/Basic.lean#L420) |
 | Eq. (7) compared with Karrer and Newman | [`karrer_ndc`](../../Peixoto2012/KarrerNewman.lean#L50) | [`Karrer2011.equation6`](https://github.com/formal-network-science/lean4-karrer2011/blob/a525c2bf418cea7998a950dcf9999d381061d699/Karrer2011/StandardSBM.lean#L333) (lean4-karrer2011) |
 | Eq. (18) compared with Karrer and Newman | [`karrer_dc`](../../Peixoto2012/KarrerNewman.lean#L73) | [`Karrer2011.equation23`](https://github.com/formal-network-science/lean4-karrer2011/blob/a525c2bf418cea7998a950dcf9999d381061d699/Karrer2011/DegreeCorrected.lean#L630), [`Karrer2011.equation12`](https://github.com/formal-network-science/lean4-karrer2011/blob/a525c2bf418cea7998a950dcf9999d381061d699/Karrer2011/StandardSBM.lean#L690) (lean4-karrer2011) |
@@ -530,7 +530,7 @@ Section 7.
   - that the system (12)–(14) "admits no general closed-form solution";
   - that the ensemble of Eq. (10) "generalizes" Karrer and Newman's, and that Eq. (7) neglects
     "important contributions" in locally dense ensembles (its dropped term is bounded below by
-    [`locally_dense`](../../Peixoto2012/SimpleGraphs/Standard.lean#L499));
+    [`locally_dense`](../../Peixoto2012/SimpleGraphs/Standard.lean#L493));
   - that the condition `κ κ' ≪ e_r e_s/e_rs` is sufficient, and that (15) "can still be a bad
     approximation";
   - that the hard-constraint entropy (50) is "less complete" than (16);
@@ -673,7 +673,7 @@ entropies or is cited for them.
     `lean/OAI/Probability/SwitchChain/`, October 2026, described by its README as produced by a
     model) proves that the switch chain on the simple realizations of a graphical degree sequence
     is connected, with a polynomial mixing time, the result this formalization proves as
-    [`External.Taylor1981.switching_connected`](../../Peixoto2012/External/Taylor1981/Basic.lean#L325).
+    [`External.Taylor1981.switching_connected`](../../Peixoto2012/External/Taylor1981/Basic.lean#L315).
   - facebookresearch/atlas-lean (`library/MathlibExt/Probability/Networks/RandomGraph.lean`)
     defines a blockmodel's law with latent labels and proves its invariance under relabelling,
     without entropies or counts.
@@ -712,8 +712,8 @@ entropies or is cited for them.
 
 - The exactness of Eq. (16) for blocks of vertices of one degree (Sec. VI B): each term of Eq.
   (10) at the block counts, expanded with Eq. (4) and `e_r = κ_r n_r`, is the corresponding term of
-  (16), without the refined blocks of Eqs. (15)–(16). Checked in Lean: [`degree_blocks_exact_direct`](../../Peixoto2012/Detection/LogLikelihood.lean#L354)
-  beside [`degree_blocks_exact`](../../Peixoto2012/Detection/LogLikelihood.lean#L276), which follows the paper.
+  (16), without the refined blocks of Eqs. (15)–(16). Checked in Lean: [`degree_blocks_exact_direct`](../../Peixoto2012/Detection/LogLikelihood.lean#L316)
+  beside [`degree_blocks_exact`](../../Peixoto2012/Detection/LogLikelihood.lean#L238), which follows the paper.
 - Stirling's approximation of the binomial coefficient: the largest term of the binomial expansion
   gives `N H(m/N) - ln (N + 1) ≤ ln C(N, m) ≤ N H(m/N)` for every `N` and `m`, with no asymptotics
   of factorials. Checked in Lean ([`stirling_binom`](../../Peixoto2012/SimpleGraphs/Standard.lean#L71)).

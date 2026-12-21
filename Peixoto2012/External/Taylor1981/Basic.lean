@@ -155,11 +155,6 @@ theorem samp_isSwitching_card_neighborSet (h : IsSwitching G G' u v x y) (i : V)
   rw [hadj]
   simp [hu, hv, hx, hy]
 
-/-- A switching step is undone by a switching step. -/
-theorem samp_switchStep_symm {G G' : SimpleGraph V} (h : SwitchStep G G') : SwitchStep G' G := by
-  obtain ⟨u, v, x, y, h⟩ := h
-  exact ⟨u, y, x, v, samp_isSwitching_symm h⟩
-
 end Switching
 
 section Connected
@@ -185,13 +180,6 @@ private theorem mk_mem_redEdges {G H : SimpleGraph V} {a b : V} :
   simp [redEdges]
 
 open Classical in
-/-- The degree as the size of a finite set. -/
-private theorem natCard_neighborSet (G : SimpleGraph V) (i : V) :
-    Nat.card (G.neighborSet i) = #({w | G.Adj i w} : Finset V) := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  rfl
-
-open Classical in
 /-- The degree splits into the common neighbors and the red neighbors. -/
 private theorem card_adj_split (G H : SimpleGraph V) (i : V) :
     #({w | G.Adj i w} : Finset V) =
@@ -206,8 +194,10 @@ private theorem card_redNbr_eq (G H : SimpleGraph V)
   classical
   have h1 := card_adj_split G H i
   have h2 := card_adj_split H G i
-  have h3 := hdeg i
-  rw [natCard_neighborSet, natCard_neighborSet] at h3
+  have h3 : #({w | G.Adj i w} : Finset V) = #({w | H.Adj i w} : Finset V) := by
+    rw [← Nat.subtype_card _ fun _ => mem_filter_univ _, ← Nat.subtype_card _ fun _ =>
+      mem_filter_univ _]
+    exact hdeg i
   have h4 : #({w | G.Adj i w ∧ H.Adj i w} : Finset V) =
       #({w | H.Adj i w ∧ G.Adj i w} : Finset V) := by
     congr 1

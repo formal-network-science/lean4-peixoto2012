@@ -186,18 +186,6 @@ private lemma runs_forM {β : Type} (l : List β) :
     exact runs_bind (f := fun _ => l.forM fun _ => (modify (· + 1) : Costed PUnit))
       runs_modify ih rfl
 
-private lemma foldl_add_eq_sum {β : Type} (G : β → ℝ) (l : List β) (a : ℝ) :
-    l.foldl (fun acc x => acc + G x) a = a + (l.map G).sum := by
-  induction l generalizing a with
-  | nil => simp
-  | cons x l ih => rw [List.foldl_cons, ih, List.map_cons, List.sum_cons, add_assoc]
-
-private lemma sum_map_const {β : Type} (l : List β) (c : ℕ) :
-    (l.map fun _ => c).sum = l.length * c := by
-  induction l with
-  | nil => simp
-  | cons x l ih => rw [List.map_cons, List.sum_cons, ih, List.length_cons]; ring
-
 /-! ### The term of a pair of blocks -/
 
 /-- The value of `pairTerm`. -/
@@ -225,7 +213,8 @@ private lemma runs_pairTerm (L : ℕ) (etu et eu nt nu : ℝ) (Mt Mu : ℕ → �
         ((l + 1) * (l + 2))))
     _ (fun _ => 1) (List.range L) (fun a x _ => runs_step _)
     (etu / (et * eu), etu * log (etu / (et * eu)))
-  rw [pair_foldl, sum_map_const, List.length_range, mul_one] at hf
+  rw [pair_foldl, List.map_const', List.sum_replicate, List.length_range, smul_eq_mul,
+    mul_one] at hf
   unfold pairTerm
   exact runs_bind (runs_step _) (runs_bind hf (runs_pure _) rfl) (by omega)
 
@@ -279,7 +268,7 @@ private lemma runs_neighborCounts (b : V → Fin B) (i : V) (adj : List V) :
     Runs (neighborCounts b i adj) (ncVal b i adj) adj.length := by
   unfold neighborCounts ncVal
   exact (runs_foldlM _ _ (fun _ => 1) adj (fun a x _ => runs_step _) _).congr rfl
-    (by rw [sum_map_const, mul_one])
+    (by simp)
 
 private lemma ncVal_eq (b : V → Fin B) (i : V) (adj : List V) :
     ncVal b i adj = (fun t => ∑ j ∈ {i}ᶜ, if b j = t then (adj.count j : ℝ) else 0,
@@ -317,7 +306,7 @@ private lemma pow_foldl (k : ℝ) (m j : ℕ) :
 private lemma runs_powTable (L : ℕ) (k : ℝ) : Runs (powTable L k) (powVal L k) (L + 2) := by
   unfold powTable powVal
   exact (runs_foldlM _ _ (fun _ => 1) _ (fun a x _ => runs_step _) _).congr rfl
-    (by rw [sum_map_const, List.length_range, mul_one])
+    (by simp)
 
 private lemma powVal_eq (L : ℕ) (k : ℝ) {j : ℕ} (hj : j ≤ L + 1) : powVal L k j = k ^ j := by
   unfold powVal
@@ -586,8 +575,8 @@ private lemma runs_deltaL (L : ℕ) (st : BlockStats B) (r s : Fin B) (c : Fin B
       (fun _ => 2 * L + 3) _ (fun acc x _ => ?_) 0).congr ?_ ?_
     · exact runs_bind (runs_pairTerm _ _ _ _ _ _ _ _)
         (runs_bind (runs_pairTerm _ _ _ _ _ _ _ _) (runs_step _) rfl) (by omega)
-    · rw [foldl_add_eq_sum, zero_add]
-    · rw [sum_map_const]
+    · rw [List.sum_eq_foldl, List.foldl_map]
+    · rw [List.map_const', List.sum_replicate, smul_eq_mul]
 
 /-- The change computed from the statistics is the change of Eq. (60). -/
 theorem deltaL_correct (A : V → V → ℕ) (hA : IsMultigraph A) (b : V → Fin B) (i : V)
@@ -614,22 +603,13 @@ theorem deltaL_correct (A : V → V → ℕ) (hA : IsMultigraph A) (b : V → Fi
 
 /-! ### The greedy update -/
 
-private lemma sum_map_le {β : Type} (l : List β) (f : β → ℕ) (c : ℕ) (h : ∀ x ∈ l, f x ≤ c) :
-    (l.map f).sum ≤ l.length * c := by
-  induction l with
-  | nil => simp
-  | cons x l ih =>
-    rw [List.map_cons, List.sum_cons, List.length_cons, Nat.succ_mul]
-    have := ih fun y hy => h y (by simp [hy])
-    have := h x (by simp)
-    omega
-
 /-- Each block `t` contributes at most four pairs to `affectedPairs r s`. -/
 private lemma length_affectedPairs (r s : Fin B) : (affectedPairs r s).length ≤ 4 * B := by
   unfold affectedPairs
   rw [List.length_flatMap]
-  calc _ ≤ (List.finRange B).length * 4 := sum_map_le _ _ _ fun t _ => by split_ifs <;> simp
-    _ = 4 * B := by rw [List.length_finRange, Nat.mul_comm]
+  refine (List.sum_le_length_nsmul _ 4 fun m hm => ?_).trans_eq (by simp [Nat.mul_comm])
+  obtain ⟨t, -, rfl⟩ := List.mem_map.1 hm
+  split_ifs <;> simp
 
 private lemma dCost_le (L : ℕ) (r s : Fin B) : dCost L r s ≤ 4 * B * (2 * L + 3) := by
   unfold dCost
@@ -755,9 +735,11 @@ theorem greedyMove_cost :
   -- for each `deltaL`, and `B ≥ 1` since `b i : Fin B`.
   rw [(runs_greedyMove L st b i adj).run_snd]
   have hB : 1 ≤ B := Nat.one_le_of_lt (b i).isLt
-  have hS := sum_map_le (List.finRange B) (fun s => dCost L (b i) s + 1)
-    (4 * B * (2 * L + 3) + 1) fun s _ => Nat.add_le_add_right (dCost_le L (b i) s) 1
-  rw [List.length_finRange] at hS
+  have hS := List.sum_le_length_nsmul ((List.finRange B).map fun s => dCost L (b i) s + 1)
+    (4 * B * (2 * L + 3) + 1) fun m hm => by
+      obtain ⟨s, -, rfl⟩ := List.mem_map.1 hm
+      exact Nat.add_le_add_right (dCost_le L (b i) s) 1
+  rw [List.length_map, List.length_finRange, smul_eq_mul] at hS
   have h1 : B ≤ B * B := Nat.le_mul_of_pos_left B hB
   have h2 : 1 ≤ B * B := hB.trans h1
   have h3 : L ≤ B * B * L := Nat.le_mul_of_pos_left L h2
