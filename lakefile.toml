@@ -27,6 +27,13 @@ name = "Karrer2011"
 git = "https://github.com/formal-network-science/lean4-karrer2011"
 rev = "a525c2bf418cea7998a950dcf9999d381061d699"
 
+# The theory of finite Markov chains that Sec. VI A uses: the convergence of a primitive finite chain
+# to its stationary law, by Doeblin's contraction.
+[[require]]
+name = "MarkovChains"
+git = "https://github.com/vltanh/lean4-markov-chains"
+rev = "0b2fef5ed2b7a675eba63ae77f493dd18f78d25d"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"

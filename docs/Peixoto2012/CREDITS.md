@@ -92,3 +92,12 @@ session transcript; the sub-agents of that time worked on matters outside this r
 - elapsed time: 1.15 h;
 - main session: 120 tool calls; tokens: 0.14M output, 0.25M input, 74M cache reads;
 - model calls: `claude-opus-5-5`, 121 by the main session.
+
+## The convergence of the sampler from lean4-markov-chains (2026-12-21)
+
+The first formalization proved the convergence of a primitive finite chain, and the primitivity of
+an irreducible chain with closed walks of lengths 2 and 3, inside the module of the sampler. Once
+the maintainer's package [lean4-markov-chains](https://github.com/vltanh/lean4-markov-chains)
+proved both in general, the session that coordinates the collection's papers on the stochastic block
+model (Claude Code with Claude Opus 5.6, `claude-opus-5-6`) replaced these proofs by the package's
+theorems. The statements of the paper's results did not change.

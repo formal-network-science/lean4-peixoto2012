@@ -271,5 +271,6 @@ alignment:
 acknowledgements: >-
   Mathlib (the binary entropy, Stirling's formula, finite combinatorics, permutations, linear
   algebra for the Lagrange multipliers). The counts of graphs with given block counts and of
-  pairings by class pairs in the root library of the collection, lean4-netsci. Karrer and Newman's
+  pairings by class pairs in the root library of the collection, lean4-netsci. The
+  convergence of primitive finite Markov chains in lean4-markov-chains. Karrer and Newman's
   log-likelihoods in lean4-karrer2011.

@@ -27,6 +27,16 @@ import all NetworkScience.Multigraph.Configuration
 import all NetworkScience.Multigraph.Directed
 import all NetworkScience.Partition.Basic
 import all NetSciCommunityDetection
+import all MarkovChains
+import all MarkovChains.Basic
+import all MarkovChains.Convergence.Basic
+import all MarkovChains.Convergence.Contraction
+import all MarkovChains.LargeNumbers.SecondMoment
+import all MarkovChains.LargeNumbers.TransitionCount
+import all MarkovChains.Period.Basic
+import all MarkovChains.PerronFrobenius.Basic
+import all MarkovChains.Reversible.Basic
+import all MarkovChains.Stationary.Basic
 import all Karrer2011.Basic.Analysis.SpecialFunctions.LogTangent
 import all Karrer2011.Basic.Probability.Gamma
 import all Karrer2011.Basic.Probability.PoissonPi
@@ -259,11 +269,11 @@ meta def solutionResults : List Name :=
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
-/-- Whether `m` is a module of the libraries: under the roots `Peixoto2012`, `Karrer2011`,
-library), a paper's Solution, or a library this repository requires. -/
+/-- Whether `m` is a module of the paper's library, its Solution included (the root `Peixoto2012`),
+or of a library that this repository requires beyond Mathlib. -/
 meta def isLibraryModule (m : Name) : Bool :=
   (`Peixoto2012).isPrefixOf m || (`Karrer2011).isPrefixOf m || (`NetworkScience).isPrefixOf m ||
-    (`NetSciCommunityDetection).isPrefixOf m
+    (`NetSciCommunityDetection).isPrefixOf m || (`MarkovChains).isPrefixOf m
 
 /-- The constants declared in the library. -/
 meta def libraryConstants (env : Environment) : NameSet := Id.run do

@@ -99,8 +99,8 @@ requires. The comparisons use its theorems ([`Peixoto2012/KarrerNewman.lean`](..
 | Lagrange multipliers for linear constraints | Eqs. (12), (30) | [`lagr_multipliers`](../../Peixoto2012/SimpleGraphs/SoftMaximum.lean#L24), from Mathlib's `Submodule.mem_span_of_iInf_ker_le_ker` |
 | The number `(e - 1)!!` of pairings of `e` half-edges | Eqs. (38), (39), (47) | [`Equiv.Perm.card_isPairing`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L167), [`Equiv.Perm.card_isPairing_classPairCount`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L490), in the root library of the collection ([`NetworkScience.ForMathlib.Combinatorics.Pairing`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean)) |
 | The variance of the binomial distribution, and Chebyshev's inequality | Sec. II, the equivalence of the ensembles | Mathlib's `bernsteinPolynomial.variance`, in [`canonical_equiv`](../../Peixoto2012/Canonical.lean#L37) |
-| Detailed balance of the Metropolis–Hastings rule with a symmetric proposal | Sec. VI A | [`mh_detailed_balance`](../../Peixoto2012/Detection/Sampler.lean#L455), proved directly |
-| An ergodic finite chain converges to its stationary law | Sec. VI A, "after equilibrium is reached" | [`mh_converges`](../../Peixoto2012/Detection/Sampler.lean#L569): the oscillation of each column of the powers of the kernel contracts geometrically |
+| Detailed balance of the Metropolis–Hastings rule with a symmetric proposal | Sec. VI A | [`mh_detailed_balance`](../../Peixoto2012/Detection/Sampler.lean#L308), proved directly |
+| An ergodic finite chain converges to its stationary law | Sec. VI A, "after equilibrium is reached" | [`mh_converges`](../../Peixoto2012/Detection/Sampler.lean#L430), from [`MarkovChain.tendsto_pow_apply`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Convergence/Basic.lean#L44) of the package MarkovChains (Doeblin's contraction); the kernel is primitive by [`Matrix.isPrimitive_iff_isIrreducible_and_isCircuitGcd_one`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Period/Basic.lean#L102) of the same package |
 | The moments of the Poisson law | Sec. III B, `⟨κ^l⟩ = O(⟨κ⟩^l)` | [`poisson_moment_le`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L671), from Touchard's polynomials bounded by the Bell numbers |
 | The `p`-series | Sec. III B, the moments of a power law | Mathlib's `Real.summable_nat_rpow`, in [`powerlaw_moment_diverges`](../../Peixoto2012/SimpleGraphs/SoftDegree.lean#L747) |
 
@@ -111,7 +111,7 @@ requires. The comparisons use its theorems ([`Peixoto2012/KarrerNewman.lean`](..
 | Bickel, Chen (2009) | after Eq. (5) | correct: Eq. (5) is the large-block form of the likelihood modularity, whose pairs inside a block number `n_r (n_r - 1)` ([`bickel_chen`](../../Peixoto2012/Canonical.lean#L166)) |
 | King (2004), Newman (2010) | Secs. V, V C | correct ([`king_mfact`](../../Peixoto2012/HardConstraints/Configurations.lean#L179), [`config_multi_not_equi`](../../Peixoto2012/HardConstraints/Configurations.lean#L401)) |
 | Treves, Panzeri (1995) | Eq. (64) | applied loosely: the number of samples is not stated, and the counts `e_rs` of an undirected network are not independent (E14) |
-| Taylor (1981), Eggleton, Holton (1981), Coolen et al. (2009) | Sec. VI A | correct; the paper does not address aperiodicity, which holds ([`mh_ergodic`](../../Peixoto2012/Detection/Sampler.lean#L500)) |
+| Taylor (1981), Eggleton, Holton (1981), Coolen et al. (2009) | Sec. VI A | correct; the paper does not address aperiodicity, which holds ([`mh_ergodic`](../../Peixoto2012/Detection/Sampler.lean#L419)) |
 | Bianconi (2009) | Sec. V B: Eq. (50) "compatible … up to a trivial constant" | correct: the constant is `1/4` ([`bianconi_constant`](../../Peixoto2012/HardConstraints/Heuristic.lean#L285)) |
 | Bender, Canfield (1978), cited as [40] | Sec. V B, V B 1, V C | mis-cited, and the comparisons for directed graphs and for multigraphs are not supported (E11) |
 | Wormald (1981) | Sec. V C | consistent: Eq. (58) at `B = 1` ([`wormald1981`](../../Peixoto2012/HardConstraints/Heuristic.lean#L369)) has the form of the asymptotic count of multigraphs with given degrees, a self-loop counting two, as Greenhill and McKay (2013) state it; Wormald's article was not read |
@@ -303,7 +303,7 @@ the graphs with a given degree sequence such a target varies little (its largest
 the factor `max e/min e`), so the sampled networks would carry almost no block structure, contrary to
 the figures. A probability of the canonical blockmodel is a product, `∏_{i<j} w^{A_ij}(1 - w)^{1 - A_ij}`
 or `∏_{edges} e_{b_i b_j}`. The text also writes "If `ΔP` is positive" for `Δp`. The acceptance
-rule itself is right. [`mh_detailed_balance`](../../Peixoto2012/Detection/Sampler.lean#L455), [`mh_ergodic`](../../Peixoto2012/Detection/Sampler.lean#L500) and [`mh_converges`](../../Peixoto2012/Detection/Sampler.lean#L569) hold for every
+rule itself is right. [`mh_detailed_balance`](../../Peixoto2012/Detection/Sampler.lean#L308), [`mh_ergodic`](../../Peixoto2012/Detection/Sampler.lean#L419) and [`mh_converges`](../../Peixoto2012/Detection/Sampler.lean#L430) hold for every
 positive target `p`.
 
 ### E14. Eq. (64): the bias of the log-likelihood
@@ -438,12 +438,12 @@ below are more general than the paper's.
 - **The bias (64).** The block pairs at the ends of the edges are `N_s = E` independent samples of
   a distribution that charges every pair (E14); the plug-in mutual information is that of their
   empirical distribution, and the bias its mean minus the true one.
-- **The sampler.** The states are the simple graphs with the given degrees ([`DegreeClass`](../../Peixoto2012/Detection/Sampler.lean#L33)); a
+- **The sampler.** The states are the simple graphs with the given degrees ([`DegreeClass`](../../Peixoto2012/Detection/Sampler.lean#L35)); a
   proposal is an ordered pair of distinct edges with orientations, and a swap that would create a
-  self-loop or a parallel edge is rejected ([`swapProposal`](../../Peixoto2012/Detection/Sampler.lean#L53)); the move is accepted with probability
-  `min(1, p(G')/p(G))` for a positive target `p` ([`mhKernel`](../../Peixoto2012/Detection/Sampler.lean#L61)). "Ergodic" is read as: some power of
-  the kernel has every entry positive ([`mh_ergodic`](../../Peixoto2012/Detection/Sampler.lean#L500)); "after equilibrium is reached" as the
-  convergence of the `n`-step transition probabilities to `p/∑ p` ([`mh_converges`](../../Peixoto2012/Detection/Sampler.lean#L569)).
+  self-loop or a parallel edge is rejected ([`swapProposal`](../../Peixoto2012/Detection/Sampler.lean#L55)); the move is accepted with probability
+  `min(1, p(G')/p(G))` for a positive target `p` ([`mhKernel`](../../Peixoto2012/Detection/Sampler.lean#L63)). "Ergodic" is read as: some power of
+  the kernel has every entry positive ([`mh_ergodic`](../../Peixoto2012/Detection/Sampler.lean#L419)); "after equilibrium is reached" as the
+  convergence of the `n`-step transition probabilities to `p/∑ p` ([`mh_converges`](../../Peixoto2012/Detection/Sampler.lean#L430)).
 - **The cost of the greedy update.** The paper specifies no algorithm. The update is written in a
   step-counting monad ([`Costed`](../../Peixoto2012/Detection/Greedy.lean#L32)): one step for each arithmetic operation on the stored statistics
   `e_rs`, `e_r`, `n_r` and `∑_{i ∈ r} k_i^j` for `j ≤ L + 1`, read from the adjacency list of the
@@ -496,7 +496,7 @@ prior work that its proof uses. Every row depends only on [`propext`](https://le
 | Eq. (35), both forms | [`equation35_simple`](../../Peixoto2012/HardConstraints/Configurations.lean#L379), [`equation35_multigraph`](../../Peixoto2012/HardConstraints/Configurations.lean#L476) | [`External.King2004.card_pairings_makes`](../../Peixoto2012/External/King2004/Basic.lean#L46) |
 | Each simple graph comes from `∏_i k_i!` configurations; rejection samples uniformly | [`config_simple_fiber`](../../Peixoto2012/HardConstraints/Configurations.lean#L255), [`rejection_uniform`](../../Peixoto2012/HardConstraints/Configurations.lean#L274) | [`External.King2004.card_pairings_makes`](../../Peixoto2012/External/King2004/Basic.lean#L46) |
 | `m!` fewer configurations for `m` parallel edges | [`king_mfact`](../../Peixoto2012/HardConstraints/Configurations.lean#L179) | [`External.King2004.card_pairings_makes`](../../Peixoto2012/External/King2004/Basic.lean#L46) |
-| The sampler is ergodic and converges | [`mh_ergodic`](../../Peixoto2012/Detection/Sampler.lean#L500), [`mh_converges`](../../Peixoto2012/Detection/Sampler.lean#L569) | [`External.Taylor1981.switching_connected`](../../Peixoto2012/External/Taylor1981/Basic.lean#L315) |
+| The sampler is ergodic and converges | [`mh_ergodic`](../../Peixoto2012/Detection/Sampler.lean#L419), [`mh_converges`](../../Peixoto2012/Detection/Sampler.lean#L430) | [`External.Taylor1981.switching_connected`](../../Peixoto2012/External/Taylor1981/Basic.lean#L315), [`MarkovChain.tendsto_pow_apply`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Convergence/Basic.lean#L44) (lean4-markov-chains) |
 | Eq. (64) | [`equation64`](../../Peixoto2012/Detection/Bias.lean#L32) | [`External.TrevesPanzeri1995.bias`](../../Peixoto2012/External/TrevesPanzeri1995/Basic.lean#L420) |
 | Eq. (7) compared with Karrer and Newman | [`karrer_ndc`](../../Peixoto2012/KarrerNewman.lean#L50) | [`Karrer2011.equation6`](https://github.com/formal-network-science/lean4-karrer2011/blob/a525c2bf418cea7998a950dcf9999d381061d699/Karrer2011/StandardSBM.lean#L333) (lean4-karrer2011) |
 | Eq. (18) compared with Karrer and Newman | [`karrer_dc`](../../Peixoto2012/KarrerNewman.lean#L73) | [`Karrer2011.equation23`](https://github.com/formal-network-science/lean4-karrer2011/blob/a525c2bf418cea7998a950dcf9999d381061d699/Karrer2011/DegreeCorrected.lean#L630), [`Karrer2011.equation12`](https://github.com/formal-network-science/lean4-karrer2011/blob/a525c2bf418cea7998a950dcf9999d381061d699/Karrer2011/StandardSBM.lean#L690) (lean4-karrer2011) |

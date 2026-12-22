@@ -59,7 +59,7 @@ The theorems marked ★ are in the Challenge,
 | Eqs. (36), (47) | [`equation36`](Peixoto2012/HardConstraints/Probabilities.lean#L123), [`equation47`](Peixoto2012/HardConstraints/Probabilities.lean#L461) | the probabilities of `m` parallel edges and of no self-loop in a random configuration |
 | Eqs. (50), (53), (58), (59) | [`equation50`](Peixoto2012/HardConstraints/Heuristic.lean#L227), [`equation53`](Peixoto2012/HardConstraints/Heuristic.lean#L414), [`equation58`](Peixoto2012/HardConstraints/Heuristic.lean#L331), [`equation59`](Peixoto2012/HardConstraints/Heuristic.lean#L472) | the value of the heuristic of Sec. V |
 | Eq. (60) | [`equation60`](Peixoto2012/Detection/LogLikelihood.lean#L147), [`L0_karrer_objectiveDC`](Peixoto2012/KarrerNewman.lean#L95) | the log-likelihood is `-2 S` of Eq. (16) plus a term of the degrees; at `L = 0` it is Karrer and Newman's objective |
-| Sec. VI A | [`mh_detailed_balance`](Peixoto2012/Detection/Sampler.lean#L455), [`mh_ergodic`](Peixoto2012/Detection/Sampler.lean#L500), [`mh_converges`](Peixoto2012/Detection/Sampler.lean#L569) | the edge-swap sampler is reversible, ergodic and converges to its target |
+| Sec. VI A | [`mh_detailed_balance`](Peixoto2012/Detection/Sampler.lean#L308), [`mh_ergodic`](Peixoto2012/Detection/Sampler.lean#L419), [`mh_converges`](Peixoto2012/Detection/Sampler.lean#L430) | the edge-swap sampler is reversible, ergodic and converges to its target |
 | Eq. (64) | [`equation64`](Peixoto2012/Detection/Bias.lean#L32) | the bias of `2E` times the plug-in mutual information of `E` samples is `(B - 1)² + O(1/E)` |
 
 The claims in running text are listed with their labels in [`paper_routes.tsv`](docs/Peixoto2012/paper_routes.tsv).
@@ -102,6 +102,7 @@ except at steps that are wrong or have no meaning in Lean, listed with their rea
 | Mathlib | the binary entropy, Stirling's formula, combinatorics of finite types, permutations |
 | [lean4-netsci](https://github.com/formal-network-science/lean4-netsci) (`NetworkScience`) | the numbers of graphs and of configurations with given block counts (`NetworkScience.Count`, formalized from this paper), from which Eqs. (2), (8), (23) and (27) are proved, and the counts of pairings of half-edges by class pairs, from which Eq. (39) is |
 | [lean4-netsci-community-detection](https://github.com/formal-network-science/lean4-netsci-community-detection) (`NetSciCommunityDetection`) | the library of the hub, which every paper of the hub requires |
+| [lean4-markov-chains](https://github.com/vltanh/lean4-markov-chains) (`MarkovChains`) | the convergence of a primitive finite chain to its stationary law, and the criterion of primitivity by the lengths of circuits, for the sampler of Sec. VI A |
 | [lean4-karrer2011](https://github.com/formal-network-science/lean4-karrer2011) (`Karrer2011`) | Karrer and Newman's log-likelihoods, with which Secs. III and VI compare |
 
 ## Building
