@@ -1,7 +1,7 @@
 module
 
 public import Peixoto2012.SimpleGraphs.Count
-public import NetworkScience.Count.Multigraphs
+public import NetSciSbm.Count.Multigraphs
 public import Mathlib.Data.Nat.Choose.Cast
 
 /-! # Sec. IV: the number of multigraphs with given block counts

@@ -2,6 +2,7 @@ module
 
 public import Peixoto2012.SimpleGraphs.SoftDegree
 public import NetworkScience.ForMathlib.Combinatorics.Pairing
+public import NetSciSbm.ForMathlib.Analysis.LogFactorial
 public import Peixoto2012.External.King2004.Basic
 public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.Data.Nat.Factorial.DoubleFactorial
@@ -500,41 +501,11 @@ noncomputable def configurationEntropyFormula (k : V → ℕ) (e : β → β →
   -((∑ r, ∑ s, (e r s : ℝ)) / 2) - ∑ i, log ((k i).factorial) -
     (1 / 2) * ∑ r, ∑ s, (e r s : ℝ) * log (e r s / ((∑ t, (e r t : ℝ)) * ∑ t, (e s t : ℝ)))
 
-/-- Stirling's bounds `n ln n - n ≤ ln n! ≤ n ln n - n + 1 + ln (1 + n)`. -/
-private lemma conf_log_factorial_bounds (n : ℕ) :
-    (n : ℝ) * log n - n ≤ log (n.factorial : ℝ) ∧
-      log (n.factorial : ℝ) ≤ (n : ℝ) * log n - n + (1 + log (1 + n)) := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  have hlogn : 0 ≤ log (n : ℝ) := log_nonneg (by exact_mod_cast hn)
-  constructor
-  · have h1 := Stirling.le_log_factorial_stirling hn.ne'
-    have h3 : 0 ≤ log (2 * π) := log_nonneg (by linarith [two_le_pi])
-    linarith
-  · -- `n! / (√(2n) (n/e)^n)` decreases from its value `e / √2` at `n = 1`
-    have hanti : Stirling.stirlingSeq n ≤ Stirling.stirlingSeq 1 := by
-      have := Stirling.stirlingSeq'_antitone (Nat.zero_le (n - 1))
-      simpa [Nat.sub_add_cancel hn] using this
-    have hpos : 0 < Stirling.stirlingSeq n := by
-      have := Stirling.stirlingSeq'_pos (n - 1)
-      rwa [Nat.sub_add_cancel hn] at this
-    have hlog := log_le_log hpos hanti
-    rw [Stirling.log_stirlingSeq_formula, Stirling.stirlingSeq_one,
-      log_div (exp_pos 1).ne' (by positivity), log_exp, log_sqrt (by norm_num),
-      log_div (by positivity) (exp_pos 1).ne', log_exp,
-      log_mul (by norm_num) (by positivity)] at hlog
-    have h2 : log (n : ℝ) ≤ log (1 + n) := log_le_log (by positivity) (by linarith)
-    nlinarith
-
-/-- The error of Stirling's approximation `ln n! ≈ n ln n - n` is nonnegative. -/
-private lemma conf_stirlingError_nonneg (n : ℕ) :
-    0 ≤ log (n.factorial : ℝ) - ((n : ℝ) * log n - n) := by
-  linarith [(conf_log_factorial_bounds n).1]
-
 /-- The error of Stirling's approximation `ln n! ≈ n ln n - n` is at most `1 + ln (1 + n)`. -/
 private lemma conf_stirlingError_le (n : ℕ) :
     log (n.factorial : ℝ) - ((n : ℝ) * log n - n) ≤ 1 + log (1 + n) := by
-  linarith [(conf_log_factorial_bounds n).2]
+  rw [add_comm 1 (log _), add_comm (1 : ℝ) n]
+  exact (Stirling.log_factorial_sub_nonneg_le n).2
 
 /-- `ln ((∑_s f_s)! / ∏_s f_s!) = ln (∑_s f_s)! - ∑_s ln f_s!`. -/
 private lemma conf_log_multinomial {γ : Type*} [Fintype γ] (f : γ → ℕ) :
@@ -572,7 +543,7 @@ theorem equation40 [LinearOrder β] (v : S → V) (b : V → β) {e : β → β 
       ∑ r, (1 + log (1 + ∑ s, (e r s : ℝ))) + 3 * ∑ r, ∑ s, (1 + log (1 + (e r s : ℝ))) := by
   obtain ⟨θ, hθ⟩ : ∃ θ : ℕ → ℝ, ∀ n, θ n = log (n.factorial : ℝ) - ((n : ℝ) * log n - n) :=
     ⟨_, fun _ => rfl⟩
-  have hθ0 : ∀ n, 0 ≤ θ n := fun n => (hθ n).symm ▸ conf_stirlingError_nonneg n
+  have hθ0 : ∀ n, 0 ≤ θ n := fun n => (hθ n).symm ▸ (Stirling.log_factorial_sub_nonneg_le n).1
   have hθ1 : ∀ n, θ n ≤ 1 + log (1 + n) := fun n => (hθ n).symm ▸ conf_stirlingError_le n
   choose m hm using fun r => he.2 r
   -- the logarithm of Eq. (39)
@@ -758,7 +729,7 @@ theorem diff_vanishes (k : V → ℕ) (e : β → β → ℕ)
       0 ≤ ∑ i, (log ((k i).factorial) - ((k i : ℝ) * log (k i) - k i)) ∧
       ∑ i, (log ((k i).factorial) - ((k i : ℝ) * log (k i) - k i)) ≤
         ∑ i, (1 + log (1 + (k i : ℝ))) := by
-  refine ⟨?_, sum_nonneg fun i _ => conf_stirlingError_nonneg (k i),
+  refine ⟨?_, sum_nonneg fun i _ => (Stirling.log_factorial_sub_nonneg_le (k i)).1,
     sum_le_sum fun i _ => conf_stirlingError_le (k i)⟩
   rw [sum_sub_distrib, sum_sub_distrib, hE]
   ring
@@ -881,7 +852,7 @@ theorem equation43 (vout : Sout → V) (vin : Sin → V) (b : V → β) {e : β 
         2 * ∑ r, ∑ s, (1 + log (1 + (e r s : ℝ))) := by
   obtain ⟨θ, hθ⟩ : ∃ θ : ℕ → ℝ, ∀ n, θ n = log (n.factorial : ℝ) - ((n : ℝ) * log n - n) :=
     ⟨_, fun _ => rfl⟩
-  have hθ0 : ∀ n, 0 ≤ θ n := fun n => (hθ n).symm ▸ conf_stirlingError_nonneg n
+  have hθ0 : ∀ n, 0 ≤ θ n := fun n => (hθ n).symm ▸ (Stirling.log_factorial_sub_nonneg_le n).1
   have hθ1 : ∀ n, θ n ≤ 1 + log (1 + n) := fun n => (hθ n).symm ▸ conf_stirlingError_le n
   -- the logarithm of Eq. (42)
   have hmpos : ∀ r, (Nat.multinomial univ (e r) : ℝ) ≠ 0 := fun r =>

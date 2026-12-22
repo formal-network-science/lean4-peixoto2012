@@ -8,12 +8,8 @@ public meta import Lean.DocString
 -- requires, but no Challenge, which holds a copy of its paper's definitions under the library's
 -- names. Generate the lines of `Peixoto2012/` and `palomar/` with
 --   { find Peixoto2012 -name '*.lean'; cd palomar && find . -name Solution.lean; } |
---     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all NetworkScience
-import all NetworkScience.Count.Basic
-import all NetworkScience.Count.Configurations
-import all NetworkScience.Count.Directed
-import all NetworkScience.Count.Multigraphs
-import all NetworkScience.Count.SimpleGraphs
+--     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
+import all NetworkScience
 import all NetworkScience.ForMathlib.Algebra.BigOperators.FinPairs
 import all NetworkScience.ForMathlib.Algebra.BigOperators.Sym2
 import all NetworkScience.ForMathlib.Combinatorics.ClassCount
@@ -27,6 +23,24 @@ import all NetworkScience.Multigraph.Configuration
 import all NetworkScience.Multigraph.Directed
 import all NetworkScience.Partition.Basic
 import all NetSciCommunityDetection
+import all NetSciSbm
+import all NetSciSbm.Count.Basic
+import all NetSciSbm.Count.Configurations
+import all NetSciSbm.Count.Directed
+import all NetSciSbm.Count.Multigraphs
+import all NetSciSbm.Count.SimpleGraphs
+import all NetSciSbm.ForMathlib.Algebra.OrderedPairs
+import all NetSciSbm.ForMathlib.Analysis.LogFactorial
+import all NetSciSbm.ForMathlib.Combinatorics.Compositions
+import all NetSciSbm.ForMathlib.Combinatorics.MethodOfTypes
+import all NetSciSbm.ForMathlib.Combinatorics.Multichoose
+import all NetSciSbm.ForMathlib.MeasureTheory.DirichletFintype
+import all NetSciSbm.ForMathlib.MeasureTheory.ExpDensity
+import all NetSciSbm.ForMathlib.Topology.HasSumPi
+import all NetSciSbm.Likelihood.Microcanonical
+import all NetSciSbm.Likelihood.Poisson
+import all NetSciSbm.Prior.Partition
+import all NetSciSbm.Prior.Simplex
 import all MarkovChains
 import all MarkovChains.Basic
 import all MarkovChains.Convergence.Basic
@@ -273,7 +287,8 @@ meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.so
 or of a library that this repository requires beyond Mathlib. -/
 meta def isLibraryModule (m : Name) : Bool :=
   (`Peixoto2012).isPrefixOf m || (`Karrer2011).isPrefixOf m || (`NetworkScience).isPrefixOf m ||
-    (`NetSciCommunityDetection).isPrefixOf m || (`MarkovChains).isPrefixOf m
+    (`NetSciCommunityDetection).isPrefixOf m || (`NetSciSbm).isPrefixOf m ||
+    (`MarkovChains).isPrefixOf m
 
 /-- The constants declared in the library. -/
 meta def libraryConstants (env : Environment) : NameSet := Id.run do

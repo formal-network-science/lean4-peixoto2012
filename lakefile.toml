@@ -13,19 +13,25 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "NetworkScience"
 git = "https://github.com/formal-network-science/lean4-netsci"
-rev = "f30a273e667a811c7f18eae034a322fc6eee9eca"
+rev = "ac8322235ac11cc6cc045a5c32536273ccbc33b8"
 
 # The hub of this paper: Community detection.
 [[require]]
 name = "NetSciCommunityDetection"
 git = "https://github.com/formal-network-science/lean4-netsci-community-detection"
-rev = "afc10457fd70413e4e20476c2db1871c46a08343"
+rev = "b7f0ef44effb525bab5de07cbf8169f0895d9a41"
+
+# The library of this paper's family: the stochastic block model.
+[[require]]
+name = "NetSciSbm"
+git = "https://github.com/formal-network-science/lean4-netsci-sbm"
+rev = "67df6ce4e570d1261fe1878b2ca0fa84a6592713"
 
 # Karrer, Newman 2011, which this paper builds on.
 [[require]]
 name = "Karrer2011"
 git = "https://github.com/formal-network-science/lean4-karrer2011"
-rev = "a525c2bf418cea7998a950dcf9999d381061d699"
+rev = "38f800130377a6dbd4a5bca9bdab9e0c257d70be"
 
 # The theory of finite Markov chains that Sec. VI A uses: the convergence of a primitive finite chain
 # to its stationary law, by Doeblin's contraction.

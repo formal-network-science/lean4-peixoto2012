@@ -1,8 +1,8 @@
 module
 
 public import Peixoto2012.Defs
-public import NetworkScience.Count.SimpleGraphs
-public import NetworkScience.Count.Directed
+public import NetSciSbm.Count.SimpleGraphs
+public import NetSciSbm.Count.Directed
 public import NetworkScience.ForMathlib.Combinatorics.ClassCount
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 

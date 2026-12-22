@@ -25,8 +25,8 @@ How this formalization was made, from the run log and the session transcripts.
   account of the literature against the TeX source, the published article and the sources.
 - The count of pairings by class pairs, written for this paper, is in the root library of the
   collection, `NetworkScience`; the session that maintains the collection moved it there. The
-  counts of graphs with given block counts, written for this paper, are there too
-  (`NetworkScience.Count`).
+  counts of graphs with given block counts, written for this paper, are in the library of the block
+  model papers (`NetSciSbm.Count`).
 
 ## First formalization (2026-12-19)
 
@@ -101,3 +101,11 @@ the maintainer's package [lean4-markov-chains](https://github.com/vltanh/lean4-m
 proved both in general, the session that coordinates the collection's papers on the stochastic block
 model (Claude Code with Claude Opus 5.6, `claude-opus-5-6`) replaced these proofs by the package's
 theorems. The statements of the paper's results did not change.
+
+## The library of the block model papers (2026-12-21)
+
+The counts of graphs with given block counts moved from the root library to
+[lean4-netsci-sbm](https://github.com/formal-network-science/lean4-netsci-sbm), the library of the
+papers on the stochastic block model, which also holds Stirling's bounds of `ln n!` that several of
+these papers had proved separately. The same session made this library require it. The statements of
+the paper's results did not change.

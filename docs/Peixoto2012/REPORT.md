@@ -17,9 +17,9 @@ Status of the formalization:
   probabilities of Sec. V, the log-likelihood of Sec. VI, its sampler, its greedy update and its
   bias. Section 9 lists what is not formalized: the empirical results and the statements without
   precise content.
-- The exact counts of Eqs. (2), (8), (23) and (27) are proved from the counts of the root library
-  of the collection, `NetworkScience.Count` of lean4-netsci, which were formalized from this
-  paper and are stated for its multigraphs, simple graphs and digraphs; bridges identify their
+- The exact counts of Eqs. (2), (8), (23) and (27) are proved from the counts of the
+  library of the block model papers, `NetSciSbm.Count` of lean4-netsci-sbm, which were formalized
+  from this paper and are stated for its multigraphs, simple graphs and digraphs; bridges identify their
   block counts and block sizes with this library's ([`blockEdges_simpleAdj_eq`](../../Peixoto2012/SimpleGraphs/Count.lean#L172),
   [`blockEdges_digraphAdj_eq`](../../Peixoto2012/SimpleGraphs/Count.lean#L182), [`blockEdges_adj_eq`](../../Peixoto2012/Multigraphs/Count.lean#L311), [`blockSize_eq_networkScience`](../../Peixoto2012/SimpleGraphs/Count.lean#L90)).
 - The results that the paper cites in its derivations are proved in
@@ -64,7 +64,7 @@ Status of the formalization:
 | Result | Where the paper uses it | Source | Theorem in `External/` | Argument |
 | --- | --- | --- | --- | --- |
 | The likelihood modularity: the profile of the Bernoulli blockmodel's log-likelihood | after Eq. (5): Eq. (5) "has been derived by other means … as a log-likelihood" | Bickel, Chen, *PNAS* 106 (2009) | [`External.BickelChen2009.profile`](../../Peixoto2012/External/BickelChen2009/Basic.lean#L90) | the maximum of a Bernoulli log-likelihood, by Gibbs' inequality `ln t ≤ t - 1`, one pair of blocks at a time |
-| The configurations of a multigraph: `∏_i k_i! / (∏_{i<j} w_ij! ∏_i w_ii! 2^{w_ii})` | Sec. V: multigraphs are not equiprobable in the configuration model; Sec. V C: `m!` fewer configurations for `m` parallel edges | King, *Phys. Rev. E* 70 (2004); Newman (2010) | [`External.King2004.card_pairings_makes`](../../Peixoto2012/External/King2004/Basic.lean#L46) | the formalization's own: the count of pairings by class pairs ([`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543)), with the vertex of each half-edge as its class |
+| The configurations of a multigraph: `∏_i k_i! / (∏_{i<j} w_ij! ∏_i w_ii! 2^{w_ii})` | Sec. V: multigraphs are not equiprobable in the configuration model; Sec. V C: `m!` fewer configurations for `m` parallel edges | King, *Phys. Rev. E* 70 (2004); Newman (2010) | [`External.King2004.card_pairings_makes`](../../Peixoto2012/External/King2004/Basic.lean#L46) | the formalization's own: the count of pairings by class pairs ([`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/ac8322235ac11cc6cc045a5c32536273ccbc33b8/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543)), with the vertex of each half-edge as its class |
 | The upward bias `(X - 1)(Y - 1)/(2N) + O(1/N²)` of the plug-in mutual information | Eq. (64) | Treves, Panzeri, *Neural Comput.* 7 (1995) | [`External.TrevesPanzeri1995.bias`](../../Peixoto2012/External/TrevesPanzeri1995/Basic.lean#L420) | the expansion of the plug-in entropy (Miller 1955, Harris 1975): Taylor's expansion of `t ln t` to third order with a fourth-order remainder, and the central moments of a binomial proportion |
 | Simple graphs with the same degrees are connected by switchings | Sec. VI A: the edge-swap chain is ergodic | Taylor, in *Combinatorial Mathematics VIII* (1981); Eggleton, Holton (1981); Coolen et al. (2009) | [`External.Taylor1981.switching_connected`](../../Peixoto2012/External/Taylor1981/Basic.lean#L315) | the formalization's own exchange argument, by induction on the edges of `G` that are not edges of `H` |
 
@@ -84,9 +84,9 @@ requires. The comparisons use its theorems ([`Peixoto2012/KarrerNewman.lean`](..
 
 | Result | Where the paper uses it | Theorem of `Karrer2011/` |
 | --- | --- | --- |
-| The maximized log-likelihood of the standard blockmodel, `L(G \| g)/2` plus a term of the multigraph | after Eq. (7): its last term "is compatible with" Karrer and Newman's ([`karrer_ndc`](../../Peixoto2012/KarrerNewman.lean#L50)) | [`Karrer2011.equation6`](https://github.com/formal-network-science/lean4-karrer2011/blob/a525c2bf418cea7998a950dcf9999d381061d699/Karrer2011/StandardSBM.lean#L333) |
-| The same for the degree-corrected blockmodel | after Eq. (18) ([`karrer_dc`](../../Peixoto2012/KarrerNewman.lean#L73)) | [`Karrer2011.equation23`](https://github.com/formal-network-science/lean4-karrer2011/blob/a525c2bf418cea7998a950dcf9999d381061d699/Karrer2011/DegreeCorrected.lean#L630) |
-| `κ_r = ∑_s m_rs` | Eq. (60) with `L = 0` is their objective ([`L0_karrer_objectiveDC`](../../Peixoto2012/KarrerNewman.lean#L95)), and [`karrer_dc`](../../Peixoto2012/KarrerNewman.lean#L73) | [`Karrer2011.equation12`](https://github.com/formal-network-science/lean4-karrer2011/blob/a525c2bf418cea7998a950dcf9999d381061d699/Karrer2011/StandardSBM.lean#L690) |
+| The maximized log-likelihood of the standard blockmodel, `L(G \| g)/2` plus a term of the multigraph | after Eq. (7): its last term "is compatible with" Karrer and Newman's ([`karrer_ndc`](../../Peixoto2012/KarrerNewman.lean#L50)) | [`Karrer2011.equation6`](https://github.com/formal-network-science/lean4-karrer2011/blob/38f800130377a6dbd4a5bca9bdab9e0c257d70be/Karrer2011/StandardSBM.lean#L333) |
+| The same for the degree-corrected blockmodel | after Eq. (18) ([`karrer_dc`](../../Peixoto2012/KarrerNewman.lean#L73)) | [`Karrer2011.equation23`](https://github.com/formal-network-science/lean4-karrer2011/blob/38f800130377a6dbd4a5bca9bdab9e0c257d70be/Karrer2011/DegreeCorrected.lean#L630) |
+| `κ_r = ∑_s m_rs` | Eq. (60) with `L = 0` is their objective ([`L0_karrer_objectiveDC`](../../Peixoto2012/KarrerNewman.lean#L95)), and [`karrer_dc`](../../Peixoto2012/KarrerNewman.lean#L73) | [`Karrer2011.equation12`](https://github.com/formal-network-science/lean4-karrer2011/blob/38f800130377a6dbd4a5bca9bdab9e0c257d70be/Karrer2011/StandardSBM.lean#L690) |
 
 ### Standard facts used without citation
 
@@ -97,7 +97,7 @@ requires. The comparisons use its theorems ([`Peixoto2012/KarrerNewman.lean`](..
 | The series of `-ln (1 - x)` | Eqs. (4), (6), (16), (25), (33) | Mathlib's `Real.hasSum_pow_div_log_of_abs_lt_one`, as [`Real.hasSum_pow_div_mul_add_one_binEntropy`](../../Peixoto2012/Basic/Analysis/SpecialFunctions/BinaryEntropy.lean#L79) and, at `-x`, [`Real.hasSum_neg_one_pow_mul_pow_div_mul_add_one`](../../Peixoto2012/Basic/Analysis/SpecialFunctions/BinaryEntropy.lean#L130) |
 | The number of combinations with repetition | Eq. (22) | Mathlib's `Nat.multichoose` and `Sym.card_sym_eq_multichoose`, as [`multichoose_card`](../../Peixoto2012/Multigraphs/Count.lean#L38) |
 | Lagrange multipliers for linear constraints | Eqs. (12), (30) | [`lagr_multipliers`](../../Peixoto2012/SimpleGraphs/SoftMaximum.lean#L24), from Mathlib's `Submodule.mem_span_of_iInf_ker_le_ker` |
-| The number `(e - 1)!!` of pairings of `e` half-edges | Eqs. (38), (39), (47) | [`Equiv.Perm.card_isPairing`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L167), [`Equiv.Perm.card_isPairing_classPairCount`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L490), in the root library of the collection ([`NetworkScience.ForMathlib.Combinatorics.Pairing`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean)) |
+| The number `(e - 1)!!` of pairings of `e` half-edges | Eqs. (38), (39), (47) | [`Equiv.Perm.card_isPairing`](https://github.com/formal-network-science/lean4-netsci/blob/ac8322235ac11cc6cc045a5c32536273ccbc33b8/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L167), [`Equiv.Perm.card_isPairing_classPairCount`](https://github.com/formal-network-science/lean4-netsci/blob/ac8322235ac11cc6cc045a5c32536273ccbc33b8/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L490), in the root library of the collection ([`NetworkScience.ForMathlib.Combinatorics.Pairing`](https://github.com/formal-network-science/lean4-netsci/blob/ac8322235ac11cc6cc045a5c32536273ccbc33b8/NetworkScience/ForMathlib/Combinatorics/Pairing.lean)) |
 | The variance of the binomial distribution, and Chebyshev's inequality | Sec. II, the equivalence of the ensembles | Mathlib's `bernsteinPolynomial.variance`, in [`canonical_equiv`](../../Peixoto2012/Canonical.lean#L37) |
 | Detailed balance of the Metropolis–Hastings rule with a symmetric proposal | Sec. VI A | [`mh_detailed_balance`](../../Peixoto2012/Detection/Sampler.lean#L308), proved directly |
 | An ergodic finite chain converges to its stationary law | Sec. VI A, "after equilibrium is reached" | [`mh_converges`](../../Peixoto2012/Detection/Sampler.lean#L430), from [`MarkovChain.tendsto_pow_apply`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Convergence/Basic.lean#L44) of the package MarkovChains (Doeblin's contraction); the kernel is primitive by [`Matrix.isPrimitive_iff_isIrreducible_and_isCircuitGcd_one`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Period/Basic.lean#L102) of the same package |
@@ -109,7 +109,7 @@ requires. The comparisons use its theorems ([`Peixoto2012/KarrerNewman.lean`](..
 | Cited result | Where | Verdict |
 | --- | --- | --- |
 | Bickel, Chen (2009) | after Eq. (5) | correct: Eq. (5) is the large-block form of the likelihood modularity, whose pairs inside a block number `n_r (n_r - 1)` ([`bickel_chen`](../../Peixoto2012/Canonical.lean#L166)) |
-| King (2004), Newman (2010) | Secs. V, V C | correct ([`king_mfact`](../../Peixoto2012/HardConstraints/Configurations.lean#L179), [`config_multi_not_equi`](../../Peixoto2012/HardConstraints/Configurations.lean#L401)) |
+| King (2004), Newman (2010) | Secs. V, V C | correct ([`king_mfact`](../../Peixoto2012/HardConstraints/Configurations.lean#L180), [`config_multi_not_equi`](../../Peixoto2012/HardConstraints/Configurations.lean#L402)) |
 | Treves, Panzeri (1995) | Eq. (64) | applied loosely: the number of samples is not stated, and the counts `e_rs` of an undirected network are not independent (E14) |
 | Taylor (1981), Eggleton, Holton (1981), Coolen et al. (2009) | Sec. VI A | correct; the paper does not address aperiodicity, which holds ([`mh_ergodic`](../../Peixoto2012/Detection/Sampler.lean#L419)) |
 | Bianconi (2009) | Sec. V B: Eq. (50) "compatible … up to a trivial constant" | correct: the constant is `1/4` ([`bianconi_constant`](../../Peixoto2012/HardConstraints/Heuristic.lean#L285)) |
@@ -200,7 +200,7 @@ same claim for `⟨k²⟩_r ≫ ⟨k⟩_r`. Garlaschelli, den Hollander, Roccave
 (2017), arXiv:1603.08759, expect, without a proof, the relative entropy per vertex of the two
 ensembles to stay positive, and finite for large degrees, which they write "would contradict the
 claim made in the same reference that, if all degrees become large (but still in the sparse
-regime), the two ensembles become equivalent". [`diff_vanishes`](../../Peixoto2012/HardConstraints/Configurations.lean#L753) proves the
+regime), the two ensembles become equivalent". [`diff_vanishes`](../../Peixoto2012/HardConstraints/Configurations.lean#L724) proves the
 exact difference, with `0 ≤ ∑_i (ln k_i! - (k_i ln k_i - k_i)) ≤ ∑_i (1 + ln (1 + k_i))`.
 
 ### E6. Eq. (43) in the published article: `e_r e_s` for `e_r⁺ e_s⁻`
@@ -209,7 +209,7 @@ Published Eq. (43): `S_cd = -E - ∑ N_{k⁺} ln k⁺! - ∑ N_{k⁻} ln k⁻! -
 In a directed graph the half-edges of block `r` are its `e_r⁺ = ∑_s e_rs` out-half-edges and its
 `e_r⁻ = ∑_s e_sr` in-half-edges, and Stirling's approximation of the count of Sec. V A 1 gives
 `ln (e_rs/(e_r⁺ e_s⁻))`; `e_r` is not defined for directed graphs. arXiv v4 (TeX 823) prints
-`e_r⁺ e_s⁻`, without a note of the change. [`equation43`](../../Peixoto2012/HardConstraints/Configurations.lean#L873) states the corrected form, with explicit
+`e_r⁺ e_s⁻`, without a note of the change. [`equation43`](../../Peixoto2012/HardConstraints/Configurations.lean#L844) states the corrected form, with explicit
 error bounds.
 
 ### E7. Sec. V B: the law (36) inside a block
@@ -338,10 +338,10 @@ undirected bias is checked numerically, not in Lean.
 - TeX 631, Eq. (29): `n_{(n,κ)}` for `n_{(r,κ)}` ([`equation29`](../../Peixoto2012/Multigraphs/SoftDegree.lean#L44)).
 - TeX 717: `Ξ_rs` is "the fraction of configurations which correspond to distinct simple graphs or
   multigraphs". For multigraphs it is the mean of `∏ A_ij! ∏ A_ii!!` over the configurations
-  (Sec. V C), at least `1` ([`equation35_multigraph`](../../Peixoto2012/HardConstraints/Configurations.lean#L476)).
+  (Sec. V C), at least `1` ([`equation35_multigraph`](../../Peixoto2012/HardConstraints/Configurations.lean#L477)).
 - TeX 812–818: the directed count uses `∏_r Ω_r` with `Ω_r = e_r!/∏_s e_rs!`, defined for
   undirected half-edges; directed graphs need the factors of the out-half-edges and of the
-  in-half-edges, `e_r⁺!/∏_s e_rs!` and `e_s⁻!/∏_r e_rs!`. Eq. (43) has both ([`equation42`](../../Peixoto2012/HardConstraints/Configurations.lean#L810)).
+  in-half-edges, `e_r⁺!/∏_s e_rs!` and `e_s⁻!/∏_r e_rs!`. Eq. (43) has both ([`equation42`](../../Peixoto2012/HardConstraints/Configurations.lean#L781)).
 - TeX 864–865 and 959–960: "`⟨k'_i²⟩ = k_i (k_i - 1) e_rs²/e_r²`" is the factorial moment
   `⟨k'_i (k'_i - 1)⟩`; for a binomial `k'`, `⟨k'²⟩ = k (k - 1) p² + k p`. The computation needs
   `⟨C(k', 2)⟩`, so the result is unaffected ([`binomial_k`](../../Peixoto2012/HardConstraints/Probabilities.lean#L549)).
@@ -417,8 +417,8 @@ below are more general than the paper's.
   without fixed points ([`IsPairing`](../../palomar/Peixoto2012/Challenge.lean#L124)), each half-edge owned by a vertex through `v : S → V`; a
   directed configuration is a bijection from the out-half-edges to the in-half-edges. Eq. (35) is
   stated in exact form: the number of simple graphs is the number of configurations whose
-  multigraph is simple divided by `∏_i k_i!` ([`equation35_simple`](../../Peixoto2012/HardConstraints/Configurations.lean#L379)), and that of multigraphs is
-  `Ω^c` times the mean of `∏_{i<j} A_ij! ∏_i A_ii!!` ([`equation35_multigraph`](../../Peixoto2012/HardConstraints/Configurations.lean#L476)).
+  multigraph is simple divided by `∏_i k_i!` ([`equation35_simple`](../../Peixoto2012/HardConstraints/Configurations.lean#L380)), and that of multigraphs is
+  `Ω^c` times the mean of `∏_{i<j} A_ij! ∏_i A_ii!!` ([`equation35_multigraph`](../../Peixoto2012/HardConstraints/Configurations.lean#L477)).
 - **The heuristic of Sec. V.** By the maintainer's decision, the heuristic is defined
   ([`hardSimpleHeuristic`](../../Peixoto2012/HardConstraints/Heuristic.lean#L206), [`hardMultigraphHeuristic`](../../Peixoto2012/HardConstraints/Heuristic.lean#L310), [`hardDirectedHeuristic`](../../Peixoto2012/HardConstraints/Heuristic.lean#L392),
   [`hardDirectedMultigraphHeuristic`](../../Peixoto2012/HardConstraints/Heuristic.lean#L455)) as the paper computes it: Eq. (40) or (43), plus the leading
@@ -493,14 +493,14 @@ prior work that its proof uses. Every row depends only on [`propext`](https://le
 | Result | Lean | Results from prior work used |
 | --- | --- | --- |
 | Eq. (5) as a log-likelihood | [`bickel_chen`](../../Peixoto2012/Canonical.lean#L166) | [`External.BickelChen2009.profile`](../../Peixoto2012/External/BickelChen2009/Basic.lean#L90) |
-| Eq. (35), both forms | [`equation35_simple`](../../Peixoto2012/HardConstraints/Configurations.lean#L379), [`equation35_multigraph`](../../Peixoto2012/HardConstraints/Configurations.lean#L476) | [`External.King2004.card_pairings_makes`](../../Peixoto2012/External/King2004/Basic.lean#L46) |
-| Each simple graph comes from `∏_i k_i!` configurations; rejection samples uniformly | [`config_simple_fiber`](../../Peixoto2012/HardConstraints/Configurations.lean#L255), [`rejection_uniform`](../../Peixoto2012/HardConstraints/Configurations.lean#L274) | [`External.King2004.card_pairings_makes`](../../Peixoto2012/External/King2004/Basic.lean#L46) |
-| `m!` fewer configurations for `m` parallel edges | [`king_mfact`](../../Peixoto2012/HardConstraints/Configurations.lean#L179) | [`External.King2004.card_pairings_makes`](../../Peixoto2012/External/King2004/Basic.lean#L46) |
+| Eq. (35), both forms | [`equation35_simple`](../../Peixoto2012/HardConstraints/Configurations.lean#L380), [`equation35_multigraph`](../../Peixoto2012/HardConstraints/Configurations.lean#L477) | [`External.King2004.card_pairings_makes`](../../Peixoto2012/External/King2004/Basic.lean#L46) |
+| Each simple graph comes from `∏_i k_i!` configurations; rejection samples uniformly | [`config_simple_fiber`](../../Peixoto2012/HardConstraints/Configurations.lean#L256), [`rejection_uniform`](../../Peixoto2012/HardConstraints/Configurations.lean#L275) | [`External.King2004.card_pairings_makes`](../../Peixoto2012/External/King2004/Basic.lean#L46) |
+| `m!` fewer configurations for `m` parallel edges | [`king_mfact`](../../Peixoto2012/HardConstraints/Configurations.lean#L180) | [`External.King2004.card_pairings_makes`](../../Peixoto2012/External/King2004/Basic.lean#L46) |
 | The sampler is ergodic and converges | [`mh_ergodic`](../../Peixoto2012/Detection/Sampler.lean#L419), [`mh_converges`](../../Peixoto2012/Detection/Sampler.lean#L430) | [`External.Taylor1981.switching_connected`](../../Peixoto2012/External/Taylor1981/Basic.lean#L315), [`MarkovChain.tendsto_pow_apply`](https://github.com/vltanh/lean4-markov-chains/blob/0b2fef5ed2b7a675eba63ae77f493dd18f78d25d/MarkovChains/Convergence/Basic.lean#L44) (lean4-markov-chains) |
 | Eq. (64) | [`equation64`](../../Peixoto2012/Detection/Bias.lean#L32) | [`External.TrevesPanzeri1995.bias`](../../Peixoto2012/External/TrevesPanzeri1995/Basic.lean#L420) |
-| Eq. (7) compared with Karrer and Newman | [`karrer_ndc`](../../Peixoto2012/KarrerNewman.lean#L50) | [`Karrer2011.equation6`](https://github.com/formal-network-science/lean4-karrer2011/blob/a525c2bf418cea7998a950dcf9999d381061d699/Karrer2011/StandardSBM.lean#L333) (lean4-karrer2011) |
-| Eq. (18) compared with Karrer and Newman | [`karrer_dc`](../../Peixoto2012/KarrerNewman.lean#L73) | [`Karrer2011.equation23`](https://github.com/formal-network-science/lean4-karrer2011/blob/a525c2bf418cea7998a950dcf9999d381061d699/Karrer2011/DegreeCorrected.lean#L630), [`Karrer2011.equation12`](https://github.com/formal-network-science/lean4-karrer2011/blob/a525c2bf418cea7998a950dcf9999d381061d699/Karrer2011/StandardSBM.lean#L690) (lean4-karrer2011) |
-| Eq. (60) at `L = 0` | [`L0_karrer_objectiveDC`](../../Peixoto2012/KarrerNewman.lean#L95) | [`Karrer2011.equation12`](https://github.com/formal-network-science/lean4-karrer2011/blob/a525c2bf418cea7998a950dcf9999d381061d699/Karrer2011/StandardSBM.lean#L690) (lean4-karrer2011) |
+| Eq. (7) compared with Karrer and Newman | [`karrer_ndc`](../../Peixoto2012/KarrerNewman.lean#L50) | [`Karrer2011.equation6`](https://github.com/formal-network-science/lean4-karrer2011/blob/38f800130377a6dbd4a5bca9bdab9e0c257d70be/Karrer2011/StandardSBM.lean#L333) (lean4-karrer2011) |
+| Eq. (18) compared with Karrer and Newman | [`karrer_dc`](../../Peixoto2012/KarrerNewman.lean#L73) | [`Karrer2011.equation23`](https://github.com/formal-network-science/lean4-karrer2011/blob/38f800130377a6dbd4a5bca9bdab9e0c257d70be/Karrer2011/DegreeCorrected.lean#L630), [`Karrer2011.equation12`](https://github.com/formal-network-science/lean4-karrer2011/blob/38f800130377a6dbd4a5bca9bdab9e0c257d70be/Karrer2011/StandardSBM.lean#L690) (lean4-karrer2011) |
+| Eq. (60) at `L = 0` | [`L0_karrer_objectiveDC`](../../Peixoto2012/KarrerNewman.lean#L95) | [`Karrer2011.equation12`](https://github.com/formal-network-science/lean4-karrer2011/blob/38f800130377a6dbd4a5bca9bdab9e0c257d70be/Karrer2011/StandardSBM.lean#L690) (lean4-karrer2011) |
 
 No other result uses a result from prior work; the audit counts only `External/` as prior work, and
 the rows of Karrer and Newman come from the proofs. The route check ([`scripts/route_check.py`](../../scripts/route_check.py)) finds
@@ -721,7 +721,7 @@ entropies or is cited for them.
   expansions in `1/e` need no Stirling formula (E8). Checked in Lean.
 - The counts (37)–(39) are one count of pairings by class pairs, `∏_r e_r!/∏_s e_rs! · ∏_{r<s} e_rs!
   · ∏_r (e_rr - 1)!!`, which also gives King's count of the configurations of a multigraph.
-  Checked in Lean ([`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/f30a273e667a811c7f18eae034a322fc6eee9eca/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543)).
+  Checked in Lean ([`Equiv.Perm.card_isPairing_classPairCount_mul`](https://github.com/formal-network-science/lean4-netsci/blob/ac8322235ac11cc6cc045a5c32536273ccbc33b8/NetworkScience/ForMathlib/Combinatorics/Pairing.lean#L543)).
 
 ### The formalization
 
@@ -730,9 +730,9 @@ entropies or is cited for them.
   Mathlib, with no reference to blockmodels, a candidate for Mathlib. The counts of subsets and
   multisets by class and of pairings with given class-pair counts are in the root library of the
   collection, `NetworkScience.ForMathlib.Combinatorics`.
-- The exact counts of Secs. III–V are in the root library of the collection,
-  `NetworkScience.Count`, formalized from this paper for the other formalizations of the collection
-  that count graphs with given block counts; this library proves Eqs. (2), (8), (23) and (27) from
+- The exact counts of Secs. III–V are in the library of the block model papers,
+  `NetSciSbm.Count`, formalized from this paper for the other formalizations that count graphs with
+  given block counts; this library proves Eqs. (2), (8), (23) and (27) from
   them.
 - [`Peixoto2012/External/`](../../Peixoto2012/External) holds the cited results of Section 2, reusable by any formalization that
   cites them: Bickel and Chen's likelihood modularity, King's count, Treves and Panzeri's bias, and

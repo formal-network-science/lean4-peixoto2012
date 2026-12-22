@@ -54,8 +54,8 @@ The theorems marked ★ are in the Challenge,
 | Eqs. (7), (26) | [`equation7`](Peixoto2012/SimpleGraphs/Standard.lean#L477), [`equation26`](Peixoto2012/Multigraphs/Standard.lean#L341) | the sparse limits, with the dropped terms bounded by `∑_rs e_rs²/(n_r n_s)` |
 | Eqs. (12)–(14) ★ | [`equation12`](Peixoto2012/SimpleGraphs/SoftMaximum.lean#L101) | a maximum of the soft degree-corrected entropy solves the Fermi system for some Lagrange multipliers |
 | Eqs. (15), (16) ★ | [`equation15`](Peixoto2012/SimpleGraphs/SoftDegree.lean#L240), [`equation16`](Peixoto2012/SimpleGraphs/SoftDegree.lean#L509) | the classical limit satisfies the constraints exactly, and there the entropy is Eq. (16) |
-| Eqs. (37)–(39) ★ | [`equation39`](Peixoto2012/HardConstraints/Configurations.lean#L157) | the number of configurations with block counts `e` is `∏_r (e_r!/∏_s e_rs!) ∏_{r<s} e_rs! ∏_r (e_rr - 1)!!` |
-| Eq. (35) | [`equation35_simple`](Peixoto2012/HardConstraints/Configurations.lean#L379), [`equation35_multigraph`](Peixoto2012/HardConstraints/Configurations.lean#L476) | the numbers of graphs are the numbers of configurations times the exact corrections `Ξ` |
+| Eqs. (37)–(39) ★ | [`equation39`](Peixoto2012/HardConstraints/Configurations.lean#L158) | the number of configurations with block counts `e` is `∏_r (e_r!/∏_s e_rs!) ∏_{r<s} e_rs! ∏_r (e_rr - 1)!!` |
+| Eq. (35) | [`equation35_simple`](Peixoto2012/HardConstraints/Configurations.lean#L380), [`equation35_multigraph`](Peixoto2012/HardConstraints/Configurations.lean#L477) | the numbers of graphs are the numbers of configurations times the exact corrections `Ξ` |
 | Eqs. (36), (47) | [`equation36`](Peixoto2012/HardConstraints/Probabilities.lean#L123), [`equation47`](Peixoto2012/HardConstraints/Probabilities.lean#L461) | the probabilities of `m` parallel edges and of no self-loop in a random configuration |
 | Eqs. (50), (53), (58), (59) | [`equation50`](Peixoto2012/HardConstraints/Heuristic.lean#L227), [`equation53`](Peixoto2012/HardConstraints/Heuristic.lean#L414), [`equation58`](Peixoto2012/HardConstraints/Heuristic.lean#L331), [`equation59`](Peixoto2012/HardConstraints/Heuristic.lean#L472) | the value of the heuristic of Sec. V |
 | Eq. (60) | [`equation60`](Peixoto2012/Detection/LogLikelihood.lean#L147), [`L0_karrer_objectiveDC`](Peixoto2012/KarrerNewman.lean#L95) | the log-likelihood is `-2 S` of Eq. (16) plus a term of the degrees; at `L = 0` it is Karrer and Newman's objective |
@@ -100,8 +100,9 @@ except at steps that are wrong or have no meaning in Lean, listed with their rea
 | Library | Provides |
 | --- | --- |
 | Mathlib | the binary entropy, Stirling's formula, combinatorics of finite types, permutations |
-| [lean4-netsci](https://github.com/formal-network-science/lean4-netsci) (`NetworkScience`) | the numbers of graphs and of configurations with given block counts (`NetworkScience.Count`, formalized from this paper), from which Eqs. (2), (8), (23) and (27) are proved, and the counts of pairings of half-edges by class pairs, from which Eq. (39) is |
+| [lean4-netsci](https://github.com/formal-network-science/lean4-netsci) (`NetworkScience`) | the multigraphs and their block counts, and the counts of pairings of half-edges by class pairs, from which Eq. (39) is proved |
 | [lean4-netsci-community-detection](https://github.com/formal-network-science/lean4-netsci-community-detection) (`NetSciCommunityDetection`) | the library of the hub, which every paper of the hub requires |
+| [lean4-netsci-sbm](https://github.com/formal-network-science/lean4-netsci-sbm) (`NetSciSbm`) | the numbers of graphs with given block counts (`NetSciSbm.Count`, formalized from this paper), from which Eqs. (2), (8), (23) and (27) are proved, and Stirling's bounds of `ln n!` |
 | [lean4-markov-chains](https://github.com/vltanh/lean4-markov-chains) (`MarkovChains`) | the convergence of a primitive finite chain to its stationary law, and the criterion of primitivity by the lengths of circuits, for the sampler of Sec. VI A |
 | [lean4-karrer2011](https://github.com/formal-network-science/lean4-karrer2011) (`Karrer2011`) | Karrer and Newman's log-likelihoods, with which Secs. III and VI compare |
 
